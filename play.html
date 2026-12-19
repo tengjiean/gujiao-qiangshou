@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>孤胶枪手 · 虫潮防线 | BD百得云仓保卫战</title>
 <style>
@@ -15,11 +15,19 @@
     background:radial-gradient(ellipse at 50% 40%, rgba(12,18,28,.72), rgba(3,4,6,.92));
     -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);overflow:auto}
   #overlay.show{display:flex}
-  #touchDash{position:absolute;right:16px;bottom:96px;width:66px;height:66px;border-radius:50%;
-    background:rgba(255,209,102,.88);color:#1b1206;font-weight:800;font-size:16px;font-family:inherit;
+  #touchDash{position:absolute;right:14px;bottom:92px;width:74px;height:74px;border-radius:50%;
+    background:rgba(255,209,102,.88);color:#1b1206;font-weight:800;font-size:17px;font-family:inherit;
     display:none;align-items:center;justify-content:center;z-index:6;border:2px solid rgba(255,255,255,.55);
     box-shadow:0 6px 18px rgba(0,0,0,.45);-webkit-user-select:none;user-select:none;touch-action:none;cursor:pointer}
   #touchDash.on{display:flex}
+  #touchDash.cd{opacity:.42;filter:grayscale(.5)}
+  #touchPause,#touchFs{position:absolute;top:12px;width:44px;height:44px;border-radius:50%;
+    background:rgba(8,11,16,.66);border:1px solid rgba(255,255,255,.22);color:#dfe8f2;
+    display:none;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:inherit;line-height:1;
+    z-index:6;-webkit-user-select:none;user-select:none;touch-action:none;cursor:pointer}
+  #touchPause.on,#touchFs.on{display:flex}
+  #touchFs{right:10px}
+  #touchPause{right:58px}
   .panel{width:min(760px,100%);max-height:100%;overflow:auto;
     background:linear-gradient(180deg, rgba(22,28,38,.97), rgba(12,15,21,.97));
     border:1px solid rgba(255,255,255,.1);border-radius:16px;box-shadow:0 24px 80px rgba(0,0,0,.6);
@@ -337,13 +345,28 @@ window.addEventListener('blur', () => {
   if (state === 'playing' && !simMode && !botOn) pauseGame();
 });
 /* ---- 触屏双摇杆：左半屏移动 · 右半屏瞄准+开火 ---- */
-const touch = { on: false, mv: null, am: null };
-let touchFire = false, touchDashEl = null;
+const touch = { on: false, mv: null, am: null, tipShown: false };
+let touchFire = false, touchMoveOn = false, touchTipT = 0, touchDashEl = null, touchPauseEl = null, touchFsEl = null;
+function weaponSlotAt(x, y) {
+  const S = clamp(W / 1120, 0.68, 1);
+  const pad = 14, gap = 6 * S, sw = 96 * S, sh = 50 * S, n = WEAPONS.length;
+  const total = n * sw + (n - 1) * gap;
+  const x0 = (W - total) / 2, y0 = H - pad - sh;
+  if (y < y0 - 14 * S || y > y0 + sh + 10 * S) return -1;
+  if (x < x0 - 6 || x > x0 + total + 6) return -1;
+  const i = Math.floor((x - x0) / (sw + gap));
+  return (i >= 0 && i < n) ? i : -1;
+}
 function touchStart(e) {
   touch.on = true;
+  if (!touch.tipShown) { touch.tipShown = true; touchTipT = 6.5; }
   const r = cv.getBoundingClientRect();
   for (const t of e.changedTouches) {
     const x = t.clientX - r.left, y = t.clientY - r.top;
+    if (state === 'playing') {
+      const wi = weaponSlotAt(x, y);
+      if (wi >= 0) { selectWeapon(wi); continue; }
+    }
     const st = { id: t.identifier, ox: x, oy: y, x, y };
     if (x < W / 2 && !touch.mv) touch.mv = st;
     else if (x >= W / 2 && !touch.am) touch.am = st;
@@ -1004,11 +1027,20 @@ function updateShooting(dt) {
 }
 
 /* ================= player ================= */
+function toggleFullscreen() {
+  try {
+    if (!document.fullscreenElement) {
+      const q = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      if (q && q.catch) q.catch(() => {});
+      if (screen.orientation && screen.orientation.lock) { const w = screen.orientation.lock('landscape'); if (w && w.catch) w.catch(() => {}); }
+    } else if (document.exitFullscreen) document.exitFullscreen();
+  } catch (e) {}
+}
 function tryDash() {
   const p = player;
   if (state !== 'playing' || p.dashCd > 0) return;
   const k = input.keys;
-  const hasMove = k.KeyD || k.KeyA || k.KeyS || k.KeyW || k.ArrowRight || k.ArrowLeft || k.ArrowDown || k.ArrowUp;
+  const hasMove = touchMoveOn || k.KeyD || k.KeyA || k.KeyS || k.KeyW || k.ArrowRight || k.ArrowLeft || k.ArrowDown || k.ArrowUp;
   const a = hasMove ? Math.atan2(p.moveY, p.moveX) : p.aim;
   p.dashT = 0.15; p.dashVx = Math.cos(a) * 860; p.dashVy = Math.sin(a) * 860;
   p.dashCd = p.dashCdMax; p.invuln = Math.max(p.invuln, 0.32); p.ghostT = 0;
@@ -1080,21 +1112,36 @@ function updatePlayer(dt) {
     if (k.KeyA || k.ArrowLeft) ix -= 1;
     if (k.KeyS || k.ArrowDown) iy += 1;
     if (k.KeyW || k.ArrowUp) iy -= 1;
-    touchFire = false;
+    touchFire = false; touchMoveOn = false;
     if (touch.on) {
       if (touch.mv) {
         const dx = touch.mv.x - touch.mv.ox, dy = touch.mv.y - touch.mv.oy, len = Math.hypot(dx, dy);
-        if (len > 10) { ix = dx / len; iy = dy / len; }
+        if (len > 12) { const m = Math.min(1, len / 52); ix = dx / len * m; iy = dy / len * m; touchMoveOn = true; }
       }
       if (touch.am) {
         const dx = touch.am.x - touch.am.ox, dy = touch.am.y - touch.am.oy, len = Math.hypot(dx, dy);
-        if (len > 10) p.aim = Math.atan2(dy, dx);
+        let a = len > 12 ? Math.atan2(dy, dx) : p.aim;
+        // 辅助瞄准：吸附摇杆/准星附近最近的敌人
+        let snap = null, bestD = 1e9;
+        for (const e of enemies) {
+          if (!e.alive) continue;
+          const ex = e.x - p.x, ey = e.y - p.y, d = Math.hypot(ex, ey);
+          if (d > 640 + e.r) continue;
+          const ea = Math.atan2(ey, ex);
+          if (Math.abs(angDiff(a, ea)) > (len > 12 ? 0.5 : 0.85)) continue;
+          if (d < bestD) { bestD = d; snap = ea; }
+        }
+        p.aim = snap === null ? a : snap;
         touchFire = true;
       }
     }
   }
   const l = Math.hypot(ix, iy);
-  if (l > 0) { ix /= l; iy /= l; p.moveX = ix; p.moveY = iy; }
+  if (l > 0) {
+    const mag = Math.min(1, l);
+    p.moveX = ix / l; p.moveY = iy / l;
+    ix = p.moveX * mag; iy = p.moveY * mag;
+  }
   if (p.dashT > 0) {
     p.dashT -= dt;
     p.x += p.dashVx * dt; p.y += p.dashVy * dt;
@@ -1480,9 +1527,22 @@ function update(dt) {
   }
   if (banner.t > 0) banner.t -= dt;
   if (hintMsg.t > 0) hintMsg.t -= dt;
+  if (touchTipT > 0) touchTipT -= dt;
   if (touchDashEl) {
     const show = touch.on && state === 'playing';
     if (show !== touchDashEl.classList.contains('on')) touchDashEl.classList.toggle('on', show);
+    const cd = !!(player && player.dashCd > 0);
+    if (cd !== touchDashEl.classList.contains('cd')) touchDashEl.classList.toggle('cd', cd);
+  }
+  if (touchPauseEl) {
+    const show = touch.on && state === 'playing';
+    if (show !== touchPauseEl.classList.contains('on')) touchPauseEl.classList.toggle('on', show);
+    if (touchFsEl && show !== touchFsEl.classList.contains('on')) touchFsEl.classList.toggle('on', show);
+    const rP = (W >= 660 ? 240 : 58) + 'px';
+    if (touchPauseEl.style.right !== rP) {
+      touchPauseEl.style.right = rP;
+      if (touchFsEl) touchFsEl.style.right = (W >= 660 ? 192 : 10) + 'px';
+    }
   }
   updateCamera(dt);
   Sfx.updateMusic();
@@ -1956,6 +2016,14 @@ function drawHUD() {
 }
 function drawTouchSticks() {
   if (!touch.on) return;
+  const hints = [['mv', W * 0.16, H - 108, '移动'], ['am', W * 0.84, H - 108, '瞄准 · 开火']];
+  for (const h of hints) {
+    if (touch[h[0]]) continue;
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(h[1], h[2], 42, 0, TAU); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,209,102,0.14)'; ctx.beginPath(); ctx.arc(h[1], h[2], 16, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.34)'; ctx.font = '600 11px "Microsoft YaHei", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(h[3], h[1], h[2] + 58);
+  }
   for (const st of [touch.mv, touch.am]) {
     if (!st) continue;
     const dx = st.x - st.ox, dy = st.y - st.oy, len = Math.hypot(dx, dy);
@@ -1964,6 +2032,17 @@ function drawTouchSticks() {
     ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(st.ox, st.oy, 46, 0, TAU); ctx.stroke();
     ctx.fillStyle = 'rgba(255,209,102,0.7)'; ctx.beginPath(); ctx.arc(kx, ky, 18, 0, TAU); ctx.fill();
   }
+  if (touchTipT > 0) {
+    ctx.globalAlpha = Math.min(1, touchTipT);
+    const msg = W < 560 ? '左拖移动 · 右拖瞄准开火 · 点底部切枪' : '左半屏拖动＝移动 · 右半屏拖动＝瞄准并自动开火 · 点底部武器栏切枪';
+    ctx.font = '600 12px "Microsoft YaHei", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const tw = Math.min(W - 12, ctx.measureText(msg).width + 26);
+    rr((W - tw) / 2, H * 0.15, tw, 28, 14); ctx.fillStyle = 'rgba(8,11,16,0.78)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,209,102,0.45)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#ffe7a8'; ctx.fillText(msg, W / 2, H * 0.15 + 14);
+    ctx.globalAlpha = 1;
+  }
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
 }
 function drawCrosshair() {
   if (touch.on) return;
@@ -2259,6 +2338,7 @@ window.__G = {
   start(i) { Sfx.init(); newGame(i || 0); },
   unlockAll() { UNLOCK_ALL.v = true; },
   onlyW1() { for (let i = 1; i < WEAPONS.length; i++) WEAPONS[i].ammo = 0; player.weapon = 0; },
+  touchState() { return { on: touch.on, mv: touch.mv ? [Math.round(touch.mv.x - touch.mv.ox), Math.round(touch.mv.y - touch.mv.oy)] : null, am: touch.am ? [Math.round(touch.am.x - touch.am.ox), Math.round(touch.am.y - touch.am.oy)] : null, tip: +touchTipT.toFixed(1) }; },
   get sfx() { return Sfx; },
   stageInfo() { return STAGES.map((st, i) => ({ i, name: st.name, waves: st.waves.length, unlocked: stageUnlocked(i), cleared: !!progress.cleared[i] })); },
   waves(i) { return STAGES[i].waves.map(w => ({ name: w.name, boss: !!w.boss, groups: w.groups.map(g => g.type + '×' + g.n + '@' + g.at + '/' + g.every.toFixed(2)) })); },
@@ -2308,6 +2388,18 @@ touchDashEl.id = 'touchDash'; touchDashEl.textContent = '冲刺';
 app.appendChild(touchDashEl);
 touchDashEl.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); tryDash(); }, { passive: false });
 touchDashEl.addEventListener('mousedown', e => { e.preventDefault(); tryDash(); });
+touchPauseEl = document.createElement('div');
+touchPauseEl.id = 'touchPause'; touchPauseEl.textContent = '暂停'; touchPauseEl.title = '暂停';
+app.appendChild(touchPauseEl);
+const pauseTap = e => { e.preventDefault(); e.stopPropagation(); pauseGame(); };
+touchPauseEl.addEventListener('touchstart', pauseTap, { passive: false });
+touchPauseEl.addEventListener('mousedown', pauseTap);
+touchFsEl = document.createElement('div');
+touchFsEl.id = 'touchFs'; touchFsEl.textContent = '全屏'; touchFsEl.title = '全屏';
+app.appendChild(touchFsEl);
+const fsTap = e => { e.preventDefault(); e.stopPropagation(); toggleFullscreen(); };
+touchFsEl.addEventListener('touchstart', fsTap, { passive: false });
+touchFsEl.addEventListener('mousedown', fsTap);
 showTitle();
 requestAnimationFrame(frame);
 
