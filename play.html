@@ -524,13 +524,13 @@ function buildWorld() {
 
 /* ================= weapons ================= */
 const WEAPONS = [
-  { key: '1', name: 'BD自喷漆', full: 'BD自喷漆', kind: 'latex', dmg: 14, interval: 0.11, color: '#ffb08a', initAmmo: Infinity, initMax: Infinity, ammo: Infinity, max: Infinity, desc: '无限弹药 · 连射 · 命中减速' },
-  { key: '2', name: '油膜清洗剂', full: 'BD玻璃油膜清洗剂', kind: 'shotgun', dmg: 16, interval: 0.72, color: '#7fe3ff', initAmmo: 18, initMax: 36, ammo: 18, max: 36, desc: '9 道扇形喷流 · 近距离爆发' },
-  { key: '3', name: '链条润滑剂', full: 'BD链条润滑剂', kind: 'bomb', dmg: 135, interval: 0.85, color: '#ffb347', initAmmo: 6, initMax: 18, ammo: 6, max: 18, desc: '润滑弹爆炸 · 油膜打滑减速' },
-  { key: '4', name: 'BD镀铬', full: 'BD镀铬', kind: 'chrome', dmg: 95, interval: 0.4, color: '#d9e6f2', initAmmo: 24, initMax: 60, ammo: 24, max: 60, desc: '高速穿透 · 一穿多' },
-  { key: '5', name: '链条油清洗剂', full: 'BD链条油清洗剂', kind: 'spray', dmg: 6, interval: 0.08, color: '#9dff6b', initAmmo: 120, initMax: 260, ammo: 120, max: 260, desc: '近身持续溶解 · 目标易伤 +25%' }
+  { key: '1', name: 'BD自喷漆', full: 'BD自喷漆', kind: 'latex', dmg: 9, interval: 0.11, color: '#ffb08a', initAmmo: Infinity, initMax: Infinity, ammo: Infinity, max: Infinity, desc: '无限弹药 · 连射 · 命中减速' },
+  { key: '2', name: '油膜清洗剂', full: 'BD玻璃油膜清洗剂', kind: 'shotgun', dmg: 18, interval: 0.72, color: '#7fe3ff', initAmmo: 24, initMax: 48, ammo: 24, max: 48, desc: '9 道扇形喷流 · 近距离爆发' },
+  { key: '3', name: '链条润滑剂', full: 'BD链条润滑剂', kind: 'bomb', dmg: 150, interval: 0.85, color: '#ffb347', initAmmo: 10, initMax: 30, ammo: 10, max: 30, desc: '润滑弹爆炸 · 油膜打滑减速' },
+  { key: '4', name: 'BD镀铬', full: 'BD镀铬', kind: 'chrome', dmg: 110, interval: 0.4, color: '#d9e6f2', initAmmo: 40, initMax: 90, ammo: 40, max: 90, desc: '高速穿透 · 一穿多' },
+  { key: '5', name: '链条油清洗剂', full: 'BD链条油清洗剂', kind: 'spray', dmg: 7, interval: 0.08, color: '#9dff6b', initAmmo: 120, initMax: 260, ammo: 120, max: 260, desc: '近身持续溶解 · 目标易伤 +25%' }
 ];
-const AMMO_PICK = [0, 8, 3, 10, 45];
+const AMMO_PICK = [0, 10, 5, 16, 60];
 
 /* ================= enemies ================= */
 const ENEMY = {
@@ -540,7 +540,7 @@ const ENEMY = {
   oillet: { name: '油滴', hp: 30, speed: 138, r: 12, dmg: 7, xp: 1, score: 8, goo: '#7a3f96', slowRes: 0 },
   spitter: { name: '霉菌喷吐者', hp: 85, speed: 88, r: 16, dmg: 10, xp: 4, score: 35, goo: '#6fbf4a', slowRes: 0 },
   rust: { name: '铁锈兽', hp: 520, speed: 72, r: 34, dmg: 24, xp: 12, score: 90, goo: '#a8632a', big: true, slowRes: 0.45 },
-  boss: { name: '百年老垢 · 污垢母巢', hp: 5800, speed: 84, r: 70, dmg: 30, xp: 120, score: 2000, goo: '#3a2745', boss: true, big: true, slowRes: 0.65 }
+  boss: { name: '百年老垢 · 污垢母巢', hp: 20000, speed: 84, r: 70, dmg: 34, xp: 120, score: 2000, goo: '#3a2745', boss: true, big: true, slowRes: 0.65 }
 };
 /* 第一季关卡定义见 STAGES：每关自带 2~4 波 */
 
@@ -550,9 +550,9 @@ const COMPANY_NAME = '安阳市百得精细化工有限公司';
 const UNLOCK_ALL = { v: false };
 /* 第一季 10 关：n=波次数（含 BOSS 波）· span=每波刷怪时长(秒) · budget=每波威胁点数 · pool=[敌人类型, 权重] */
 const STAGES = [
-  { name: '仓库前厅', desc: '白蚁侦察队试探防线', n: 30, span: 4.5, budget: 7.5, pool: [['termite', 5], ['flea', 1]],
+  { name: '仓库前厅', desc: '白蚁侦察队试探防线', n: 30, span: 5, budget: 6.5, pool: [['termite', 6], ['flea', 1]],
     bonus: null, bonusText: '初始装备：标准配置' },
-  { name: '货架走廊', desc: '跳蚤与油污混编小队', n: 30, span: 4.5, budget: 8, pool: [['termite', 4], ['flea', 2], ['oil', 1.5]],
+  { name: '货架走廊', desc: '跳蚤与油污混编小队', n: 30, span: 5, budget: 8, pool: [['termite', 4], ['flea', 2], ['oil', 1.5]],
     bonus: { hp: 125, dmg: 1.10, ammoFrac: 0.25 }, bonusText: '初始：生命 125 · 伤害 +10% · 弹药 +25%' },
   { name: '灌装车间', desc: '霉菌喷吐者登场', n: 30, span: 5, budget: 10, pool: [['termite', 4], ['flea', 2], ['oil', 1.5], ['spitter', 1.5]],
     bonus: { hp: 150, dmg: 1.20, ammoFrac: 0.4 }, bonusText: '初始：生命 150 · 伤害 +20% · 弹药 +40%' },
@@ -566,9 +566,9 @@ const STAGES = [
     bonus: { hp: 200, dmg: 1.60, rate: 1.15, crit: 0.10, regen: 0.5, ammoFull: true }, bonusText: '初始：生命 200 · 伤害 +60% · 射速 +15% · 弹药全满' },
   { name: '成品仓库', desc: '多兵种混编大军', n: 30, span: 6, budget: 18.5, pool: [['termite', 4], ['flea', 2], ['oil', 1.8], ['spitter', 1.7], ['rust', 1.2]],
     bonus: { hp: 225, dmg: 1.70, rate: 1.20, crit: 0.10, regen: 0.6, ammoFull: true }, bonusText: '初始：生命 225 · 伤害 +70% · 射速 +20% · 弹药全满' },
-  { name: '母巢外围', desc: 'BOSS 前的最后一道防线', n: 30, span: 6, budget: 20, pool: [['termite', 4], ['flea', 2], ['oil', 1.8], ['spitter', 1.8], ['rust', 1.3]],
+  { name: '母巢外围', desc: 'BOSS 前的最后一道防线', n: 30, span: 5.6, budget: 18, pool: [['termite', 4], ['flea', 2], ['oil', 1.8], ['spitter', 1.8], ['rust', 1.3]],
     bonus: { hp: 225, dmg: 1.85, rate: 1.20, crit: 0.12, regen: 0.8, ammoFull: true }, bonusText: '初始：生命 225 · 伤害 +85% · 射速 +20% · 弹药全满' },
-  { name: '母巢决战', desc: '最终 BOSS：百年老垢 · 污垢母巢', n: 30, span: 6, budget: 19, boss: true, pool: [['termite', 4], ['flea', 2], ['oil', 1.8], ['spitter', 1.8], ['rust', 1.3]],
+  { name: '母巢决战', desc: '最终 BOSS：百年老垢 · 污垢母巢', n: 30, span: 5.2, budget: 14, boss: true, pool: [['termite', 4], ['flea', 2], ['oil', 1.8], ['spitter', 1.8], ['rust', 1.3]],
     bonus: { hp: 250, dmg: 2.00, rate: 1.25, crit: 0.15, regen: 1.0, ammoFull: true }, bonusText: '初始：生命 250 · 伤害 +100% · 射速 +25% · 弹药全满' }
 ];
 /* ===== 第一季波次生成器（每关 30 波，逐波加压，每 5 波一次虫潮总攻） ===== */
@@ -734,6 +734,7 @@ function applySlow(e, mult, t) {
 }
 function hurtEnemy(e, amount, crit, kb, fromX, fromY, silent) {
   if (!e.alive) return;
+  if (window.__dmgStat && player) { const k = WEAPONS[player.weapon].kind; window.__dmgStat[k] = (window.__dmgStat[k] || 0) + amount; }
   if (e.dissolveT > 0) amount *= 1.25;
   e.hp -= amount; e.hitFlash = 0.1;
   if (!silent) addFloater(e.x + rand(-8, 8), e.y - e.r - 6, Math.max(1, Math.round(amount)), crit ? '#ffd60a' : '#ffffff', crit ? 17 : 13, crit);
@@ -756,7 +757,7 @@ function killEnemy(e) {
   const roll = Math.random();
   if (!e.def.boss) {
     if (roll < 0.055) spawnPickup('hp', e.x, e.y);
-    else if (roll < 0.115) spawnPickup('ammo', e.x, e.y);
+    else if (roll < 0.135) spawnPickup('ammo', e.x, e.y);
   }
   if (e.def.big && !e.def.boss) shake(5); else if (!e.def.boss) shake(0.8);
   if (e.def.boss) onBossDeath(e);
@@ -797,7 +798,7 @@ function destroyCrate(c) {
   debrisFx(c.x, c.y, c.color, 12, 22);
   Sfx.crash(); shake(2.5);
   const roll = Math.random();
-  if (roll < 0.32) spawnPickup('ammo', c.x, c.y);
+  if (roll < 0.36) spawnPickup('ammo', c.x, c.y);
   else if (roll < 0.52) spawnPickup('hp', c.x, c.y);
   dropXp(c.x, c.y, 3);
 }
@@ -847,10 +848,12 @@ function spawnEnemy(type, x, y, quiet) {
   if (!def) return null;
   const alive = countEnemies();
   if (!def.boss && alive > 210) return null;
-  const hpM = 1 + stageIdx * 0.09;
-  const dmgM = 1 + stageIdx * 0.045;
+  const TU = window.__tune || {};                 // 仅供 test/sweep.mjs 调参用，默认不生效
+  const hpM = (TU.baseHp || 1) * (1 + stageIdx * (TU.hpK !== undefined ? TU.hpK : 0.16));
+  const dmgM = (TU.baseDmg || 1.6) * (1 + stageIdx * (TU.dmgK !== undefined ? TU.dmgK : 0.10));
+  const bHp = def.boss && TU.bossHp ? TU.bossHp : 1, bDmg = def.boss && TU.bossDmg ? TU.bossDmg : 1;
   const e = {
-    id: ++eid, type, def, x, y, r: def.r, hp: def.hp * hpM, maxHp: def.hp * hpM, dmg: def.dmg * dmgM,
+    id: ++eid, type, def, x, y, r: def.r, hp: def.hp * hpM * bHp, maxHp: def.hp * hpM * bHp, dmg: def.dmg * dmgM * bDmg,
     slowT: 0, slowMult: 1, dissolveT: 0, hitFlash: 0, kx: 0, ky: 0, vx: 0, vy: 0, ang: 0, alive: true,
     atkCd: rand(0, 0.3), fireT: rand(0.8, 1.8), seed: rand(1000), hopT: rand(0.4, 1.0), hopT2: 0, shootAnim: 0,
     state: 'chase', atkT: 2.2, atkIdx: 0, attack: '', stateT: 0, tx: 0, ty: 0, cvx: 0, cvy: 0, enraged: false
@@ -923,7 +926,7 @@ function updateWaves(dt) {
         const milestone = wave % 5 === 4 || wave >= lastIdx - 1;
         if (milestone) showBanner('第 ' + (wave + 1) + '/' + stage.waves.length + ' 波 清除', '奖励 +' + bonus + ' 分 · 补给已发放', 1.8);
         player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.024);   // 30 波 → 每波补给按比例缩小
-        refillAmmo(0.05);
+        refillAmmo(0.08);
         if (milestone) Sfx.waveClear();
       }
     }
@@ -1063,7 +1066,7 @@ function updateShooting(dt) {
     return;
   }
   if (w.kind === 'spray') {
-    w.ammo = Math.max(0, w.ammo - 12 * dt);
+    w.ammo = Math.max(0, w.ammo - 8 * dt);
     p.sprayOn = true;
     p.sprayT -= dt;
     if (p.sprayT <= 0) { p.sprayT = 0.08; sprayTick(); }
@@ -1255,7 +1258,7 @@ const egrid = []; for (let i = 0; i < GCOLS * GROWS; i++) egrid.push([]);
 
 function bossFan(e, enraged) {
   const base = Math.atan2(player.y - e.y, player.x - e.x);
-  const n = enraged ? 9 : 7, spread = 1.1;
+  const n = enraged ? 13 : 9, spread = 1.1;
   for (let i = 0; i < n; i++) {
     const a = base + (i / (n - 1) - 0.5) * spread;
     eBullets.push({ x: e.x + Math.cos(a) * e.r * 0.9, y: e.y + Math.sin(a) * e.r * 0.9, vx: Math.cos(a) * 430, vy: Math.sin(a) * 430, r: 10, dmg: e.dmg * 0.42, life: 3.6, kind: 'fan' });
@@ -1264,7 +1267,7 @@ function bossFan(e, enraged) {
 }
 function bossSummon(e, enraged) {
   if (countEnemies() > 165) return;
-  const nT = enraged ? 8 : 6, nF = enraged ? 5 : 3;
+  const nT = enraged ? 10 : 8, nF = enraged ? 6 : 5;
   for (let i = 0; i < nT; i++) { const a = rand(TAU), d = rand(60, 140); const o = spawnEnemy('termite', e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, true); if (o) popFx(o.x, o.y, o.def.goo); }
   for (let i = 0; i < nF; i++) { const a = rand(TAU), d = rand(60, 140); const o = spawnEnemy('flea', e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, true); if (o) popFx(o.x, o.y, o.def.goo); }
   Sfx.bossRoar(); shake(4);
@@ -1274,7 +1277,13 @@ function updateBossAI(e, dt) {
   const p = player;
   const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
   const ux = dx / d, uy = dy / d;
-  const enraged = e.enraged = e.hp < e.maxHp * 0.4;
+  const enraged = e.enraged = e.hp < e.maxHp * 0.5;
+  if (!e.rustCalled && e.hp < e.maxHp * 0.3) {      // 新阶段：HP<30% 召唤 1 只铁锈兽
+    e.rustCalled = true;
+    const ra = rand(TAU), rd = e.r + 70;
+    const ro = spawnEnemy('rust', e.x + Math.cos(ra) * rd, e.y + Math.sin(ra) * rd, true);
+    if (ro) { popFx(ro.x, ro.y, ro.def.goo); addFloater(e.x, e.y - e.r - 24, '铁锈兽登场！', '#ffb3a8', 15); Sfx.bossRoar(); shake(6); }
+  }
   const slowF = e.slowT > 0 ? e.slowMult : 1;
   if (e.state === 'chase') {
     const sp = e.def.speed * (enraged ? 1.5 : 1) * slowF;
@@ -1283,7 +1292,7 @@ function updateBossAI(e, dt) {
     if (e.atkT <= 0) {
       const order = enraged ? ['charge', 'fan', 'summon', 'charge', 'fan'] : ['summon', 'charge', 'fan'];
       e.attack = order[e.atkIdx++ % order.length];
-      e.state = 'tele'; e.stateT = enraged ? 0.55 : 0.78;
+      e.state = 'tele'; e.stateT = enraged ? 0.50 : 0.70;
       e.tx = p.x; e.ty = p.y;
       e.atkT = enraged ? 1.9 : 2.9;
       if (e.attack === 'charge') Sfx.bossRoar();
