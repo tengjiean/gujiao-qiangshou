@@ -524,7 +524,7 @@ function buildWorld() {
 
 /* ================= weapons ================= */
 const WEAPONS = [
-  { key: '1', name: 'BD自喷漆', full: 'BD自喷漆', kind: 'latex', dmg: 9, interval: 0.11, color: '#ffb08a', initAmmo: Infinity, initMax: Infinity, ammo: Infinity, max: Infinity, desc: '无限弹药 · 连射 · 命中减速' },
+  { key: '1', name: 'BD自喷漆', full: 'BD自喷漆', kind: 'latex', dmg: 12, interval: 0.11, color: '#ffb08a', initAmmo: Infinity, initMax: Infinity, ammo: Infinity, max: Infinity, desc: '无限弹药 · 连射 · 命中减速' },
   { key: '2', name: '油膜清洗剂', full: 'BD玻璃油膜清洗剂', kind: 'shotgun', dmg: 18, interval: 0.72, color: '#7fe3ff', initAmmo: 24, initMax: 48, ammo: 24, max: 48, desc: '9 道扇形喷流 · 近距离爆发' },
   { key: '3', name: '链条润滑剂', full: 'BD链条润滑剂', kind: 'bomb', dmg: 150, interval: 0.85, color: '#ffb347', initAmmo: 10, initMax: 30, ammo: 10, max: 30, desc: '润滑弹爆炸 · 油膜打滑减速' },
   { key: '4', name: 'BD镀铬', full: 'BD镀铬', kind: 'chrome', dmg: 110, interval: 0.4, color: '#d9e6f2', initAmmo: 40, initMax: 90, ammo: 40, max: 90, desc: '高速穿透 · 一穿多' },
@@ -533,6 +533,7 @@ const WEAPONS = [
 const AMMO_PICK = [0, 10, 5, 16, 60];
 
 /* ================= enemies ================= */
+const BOSS_DMG_MUL = 0.8;   // BOSS 伤害系数：第 10 关 dmgMul 同样作用于 BOSS，用它把 BOSS 战掉血控制在 50~70%
 const ENEMY = {
   termite: { name: '白蚁兵', hp: 34, speed: 112, r: 13, dmg: 8, xp: 1, score: 10, goo: '#d8c48a', slowRes: 0 },
   flea: { name: '胶渍跳蚤', hp: 46, speed: 150, r: 12, dmg: 9, xp: 2, score: 15, goo: '#b6d94a', slowRes: 0 },
@@ -540,7 +541,7 @@ const ENEMY = {
   oillet: { name: '油滴', hp: 30, speed: 138, r: 12, dmg: 7, xp: 1, score: 8, goo: '#7a3f96', slowRes: 0 },
   spitter: { name: '霉菌喷吐者', hp: 85, speed: 88, r: 16, dmg: 10, xp: 4, score: 35, goo: '#6fbf4a', slowRes: 0 },
   rust: { name: '铁锈兽', hp: 520, speed: 72, r: 34, dmg: 24, xp: 12, score: 90, goo: '#a8632a', big: true, slowRes: 0.45 },
-  boss: { name: '百年老垢 · 污垢母巢', hp: 20000, speed: 84, r: 70, dmg: 34, xp: 120, score: 2000, goo: '#3a2745', boss: true, big: true, slowRes: 0.65 }
+  boss: { name: '百年老垢 · 污垢母巢', hp: 24000, speed: 84, r: 70, dmg: 30, xp: 120, score: 2000, goo: '#3a2745', boss: true, big: true, slowRes: 0.65 }
 };
 /* 第一季关卡定义见 STAGES：每关自带 2~4 波 */
 
@@ -566,9 +567,9 @@ const STAGES = [
     bonus: { hp: 200, dmg: 1.60, rate: 1.15, crit: 0.10, regen: 0.5, ammoFull: true }, bonusText: '初始：生命 200 · 伤害 +60% · 射速 +15% · 弹药全满' },
   { name: '成品仓库', desc: '多兵种混编大军', n: 30, span: 6, budget: 18.5, pool: [['termite', 4], ['flea', 2], ['oil', 1.8], ['spitter', 1.7], ['rust', 1.2]],
     bonus: { hp: 225, dmg: 1.70, rate: 1.20, crit: 0.10, regen: 0.6, ammoFull: true }, bonusText: '初始：生命 225 · 伤害 +70% · 射速 +20% · 弹药全满' },
-  { name: '母巢外围', desc: 'BOSS 前的最后一道防线', n: 30, span: 5.6, budget: 18, pool: [['termite', 4], ['flea', 2], ['oil', 1.8], ['spitter', 1.8], ['rust', 1.3]],
+  { name: '母巢外围', desc: 'BOSS 前的最后一道防线', n: 30, span: 6, budget: 20, pool: [['termite', 4], ['flea', 2], ['oil', 1.8], ['spitter', 1.8], ['rust', 1.3]],
     bonus: { hp: 225, dmg: 1.85, rate: 1.20, crit: 0.12, regen: 0.8, ammoFull: true }, bonusText: '初始：生命 225 · 伤害 +85% · 射速 +20% · 弹药全满' },
-  { name: '母巢决战', desc: '最终 BOSS：百年老垢 · 污垢母巢', n: 30, span: 5.2, budget: 14, boss: true, pool: [['termite', 4], ['flea', 2], ['oil', 1.8], ['spitter', 1.8], ['rust', 1.3]],
+  { name: '母巢决战', desc: '最终 BOSS：百年老垢 · 污垢母巢', n: 30, span: 6, budget: 19, boss: true, pool: [['termite', 4], ['flea', 2], ['oil', 1.8], ['spitter', 1.8], ['rust', 1.3]],
     bonus: { hp: 250, dmg: 2.00, rate: 1.25, crit: 0.15, regen: 1.0, ammoFull: true }, bonusText: '初始：生命 250 · 伤害 +100% · 射速 +25% · 弹药全满' }
 ];
 /* ===== 第一季波次生成器（每关 30 波，逐波加压，每 5 波一次虫潮总攻） ===== */
@@ -611,6 +612,9 @@ function buildStageWaves(si) {
   }
   return out;
 }
+/* 逐关难度系数（P0.1，修正中期难度凹陷）：[hpMul, dmgMul]，默认 1；BOSS 不吃逐关系数 */
+const STAGE_MUL = [[1, 1], [2.0, 2.0], [2.0, 2.0], [2.0, 2.0], [2.8, 2.6], [2.4, 2.4], [2.4, 2.4], [2.4, 2.4], [1.6, 2.4], [1.0, 2.4]];
+STAGES.forEach((st, i) => { st.hpMul = STAGE_MUL[i][0]; st.dmgMul = STAGE_MUL[i][1]; st.healMul = STAGE_MUL[i][2] || 1; });
 STAGES.forEach((st, i) => { st.waves = buildStageWaves(i); });
 function stageUnlocked(i) { return UNLOCK_ALL.v || i === 0 || !!progress.cleared[i - 1]; }
 const REWARD_PRODUCTS = ['BD自喷漆 450ml', 'BD镀铬 350ml', 'BD玻璃油膜清洗剂', 'BD链条油清洗剂', 'BD链条润滑剂', 'BD柏油清洗剂', 'BD化油器清洗剂', 'BD表板蜡', 'BD除锈润滑剂', 'BD除胶剂', 'BD墙面修补漆', 'BD防水补漏', 'BD免钉胶', 'BD美缝剂', 'BD白乳胶 5L'];
@@ -850,10 +854,13 @@ function spawnEnemy(type, x, y, quiet) {
   if (!def.boss && alive > 210) return null;
   const TU = window.__tune || {};                 // 仅供 test/sweep.mjs 调参用，默认不生效
   const hpM = (TU.baseHp || 1) * (1 + stageIdx * (TU.hpK !== undefined ? TU.hpK : 0.16));
-  const dmgM = (TU.baseDmg || 1.6) * (1 + stageIdx * (TU.dmgK !== undefined ? TU.dmgK : 0.10));
-  const bHp = def.boss && TU.bossHp ? TU.bossHp : 1, bDmg = def.boss && TU.bossDmg ? TU.bossDmg : 1;
+  const dmgM = (TU.baseDmg || 1) * (1 + stageIdx * (TU.dmgK !== undefined ? TU.dmgK : 0.08));
+  const sm = (TU.stageMul && TU.stageMul[stageIdx]) || null;                       // 逐关难度系数
+  const sHp = def.boss ? 1 : (sm ? sm[0] : (STAGES[stageIdx].hpMul || 1));        // BOSS 不吃逐关 HP 系数（血量按表 × 关卡成长）
+  const sDmg = sm ? sm[1] : (STAGES[stageIdx].dmgMul || 1);                       // 伤害系数对 BOSS 同样生效
+  const bHp = def.boss && TU.bossHp ? TU.bossHp : 1, bDmg = def.boss ? (TU.bossDmg || BOSS_DMG_MUL) : 1;
   const e = {
-    id: ++eid, type, def, x, y, r: def.r, hp: def.hp * hpM * bHp, maxHp: def.hp * hpM * bHp, dmg: def.dmg * dmgM * bDmg,
+    id: ++eid, type, def, x, y, r: def.r, hp: def.hp * hpM * sHp * bHp, maxHp: def.hp * hpM * sHp * bHp, dmg: def.dmg * dmgM * sDmg * bDmg,
     slowT: 0, slowMult: 1, dissolveT: 0, hitFlash: 0, kx: 0, ky: 0, vx: 0, vy: 0, ang: 0, alive: true,
     atkCd: rand(0, 0.3), fireT: rand(0.8, 1.8), seed: rand(1000), hopT: rand(0.4, 1.0), hopT2: 0, shootAnim: 0,
     state: 'chase', atkT: 2.2, atkIdx: 0, attack: '', stateT: 0, tx: 0, ty: 0, cvx: 0, cvy: 0, enraged: false
@@ -925,7 +932,9 @@ function updateWaves(dt) {
         const bonus = 40 * (wave + 1) + 20 * stageIdx; score += bonus;
         const milestone = wave % 5 === 4 || wave >= lastIdx - 1;
         if (milestone) showBanner('第 ' + (wave + 1) + '/' + stage.waves.length + ' 波 清除', '奖励 +' + bonus + ' 分 · 补给已发放', 1.8);
-        player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.024);   // 30 波 → 每波补给按比例缩小
+        const TUw = window.__tune || {};
+        const healMul = (TUw.stageHeal && TUw.stageHeal[stageIdx] !== undefined) ? TUw.stageHeal[stageIdx] : (stage.healMul || 1);
+        player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.024 * healMul);   // 30 波 → 每波补给按比例缩小 × 逐关系数
         refillAmmo(0.08);
         if (milestone) Sfx.waveClear();
       }
