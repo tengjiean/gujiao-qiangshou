@@ -541,7 +541,23 @@ const ENEMY = {
   oillet: { name: '油滴', hp: 30, speed: 138, r: 12, dmg: 7, xp: 1, score: 8, goo: '#7a3f96', slowRes: 0 },
   spitter: { name: '霉菌喷吐者', hp: 85, speed: 88, r: 16, dmg: 10, xp: 4, score: 35, goo: '#6fbf4a', slowRes: 0 },
   rust: { name: '铁锈兽', hp: 520, speed: 72, r: 34, dmg: 24, xp: 12, score: 90, goo: '#a8632a', big: true, slowRes: 0.45 },
-  boss: { name: '百年老垢 · 污垢母巢', hp: 24000, speed: 84, r: 70, dmg: 30, xp: 120, score: 2000, goo: '#3a2745', boss: true, big: true, slowRes: 0.65 }
+  boss: { name: '百年老垢 · 污垢母巢', hp: 24000, speed: 84, r: 70, dmg: 30, xp: 120, score: 2000, goo: '#3a2745', boss: true, big: true, slowRes: 0.65 },
+  /* ===== 第一批新增 15 种（第 2~6 关）· 数值按 06 方案初值 ===== */
+  dustmite: { name: '灰尘螨', family: '灰尘', role: '成群小怪', hp: 16, speed: 165, r: 8, dmg: 5, xp: 1, score: 4, goo: '#6e675c', slowRes: 0 },
+  soldier: { name: '白蚁兵蚁', family: '虫族', role: '蓄力冲锋', hp: 70, speed: 100, r: 14, dmg: 14, xp: 3, score: 22, goo: '#cfc6ae', slowRes: 0.1 },
+  sporepod: { name: '孢子囊虫', family: '霉斑', role: '自爆', hp: 40, speed: 100, r: 14, dmg: 18, xp: 2, score: 18, goo: '#9fb86a', slowRes: 0 },
+  hyphae: { name: '菌丝爬行者', family: '霉斑', role: '死亡留减速网', hp: 60, speed: 95, r: 15, dmg: 8, xp: 3, score: 20, goo: '#7f9166', slowRes: 0 },
+  sporeling: { name: '孢子射手', family: '霉斑', role: '三连扇形弹', hp: 70, speed: 80, r: 15, dmg: 8, xp: 4, score: 28, goo: '#8ea868', slowRes: 0 },
+  asphalt: { name: '沥青爬虫', family: '油污', role: '沿途留油膜', hp: 90, speed: 85, r: 17, dmg: 10, xp: 4, score: 26, goo: '#2a2430', slowRes: 0.2 },
+  woodborer: { name: '蛀木甲虫', family: '虫族', role: '啃货架/箱子', hp: 150, speed: 65, r: 18, dmg: 12, xp: 5, score: 34, goo: '#6b5238', slowRes: 0.2, kbRes: 0.4 },
+  moldspread: { name: '霉斑扩散者', family: '霉斑', role: '光环：友军回血加速', hp: 110, speed: 70, r: 18, dmg: 10, xp: 5, score: 36, goo: '#6f8256', slowRes: 0.2, kbRes: 0.3 },
+  rustspike: { name: '锈钉刺猬', family: '铁锈', role: '近身爆发+击退', hp: 140, speed: 90, r: 16, dmg: 20, xp: 5, score: 40, goo: '#8a5230', slowRes: 0.3, kbRes: 0.5 },
+  glueclot: { name: '除胶剂凝块', family: '化学', role: '命中黏住玩家', hp: 90, speed: 90, r: 16, dmg: 8, xp: 4, score: 30, goo: '#8f8a72', slowRes: 0.1 },
+  oilmoth: { name: '油膜飞蛾', family: '油污', role: '抛射油弹留池', hp: 55, speed: 120, r: 14, dmg: 12, xp: 3, score: 26, goo: '#3a3044', slowRes: 0 },
+  tarball: { name: '焦油团', family: '油污', role: '死亡分裂 3 油滴', hp: 160, speed: 55, r: 24, dmg: 16, xp: 5, score: 45, goo: '#1c1820', big: true, slowRes: 0.3, kbRes: 0.5 },
+  broodlarva: { name: '蚁后幼虫', family: '虫族', role: '召唤白蚁兵', hp: 200, speed: 40, r: 22, dmg: 8, xp: 7, score: 60, goo: '#c9bd9c', big: true, slowRes: 0.3, kbRes: 0.6 },
+  groutworm: { name: '美缝剂蠕虫', family: '化学', role: '直线铺减速带', hp: 120, speed: 70, r: 15, dmg: 10, xp: 5, score: 34, goo: '#9a9d92', slowRes: 0.1 },
+  staticball: { name: '静电尘团', family: '灰尘', role: '死亡连锁放电', hp: 90, speed: 100, r: 16, dmg: 10, xp: 4, score: 32, goo: '#59606c', slowRes: 0 }
 };
 /* 第一季关卡定义见 STAGES：每关自带 2~4 波 */
 
@@ -553,15 +569,15 @@ const UNLOCK_ALL = { v: false };
 const STAGES = [
   { name: '仓库前厅', desc: '白蚁侦察队试探防线', n: 30, span: 5, budget: 6.5, pool: [['termite', 6], ['flea', 1]],
     bonus: null, bonusText: '初始装备：标准配置' },
-  { name: '货架走廊', desc: '跳蚤与油污混编小队', n: 30, span: 5, budget: 8, pool: [['termite', 4], ['flea', 2], ['oil', 1.5]],
+  { name: '货架走廊', desc: '跳蚤与油污混编小队', n: 30, span: 5, budget: 8, pool: [['termite', 3.4], ['flea', 1.7], ['oil', 1.3], ['dustmite', 1.6]],
     bonus: { hp: 125, dmg: 1.10, ammoFrac: 0.25 }, bonusText: '初始：生命 125 · 伤害 +10% · 弹药 +25%' },
-  { name: '灌装车间', desc: '霉菌喷吐者登场', n: 30, span: 5, budget: 10, pool: [['termite', 4], ['flea', 2], ['oil', 1.5], ['spitter', 1.5]],
+  { name: '灌装车间', desc: '霉菌喷吐者登场', n: 30, span: 5, budget: 10, pool: [['termite', 3.2], ['flea', 1.6], ['oil', 1.2], ['spitter', 1.3], ['soldier', 1.2], ['sporepod', 1.0], ['hyphae', 1.0]],
     bonus: { hp: 150, dmg: 1.20, ammoFrac: 0.4 }, bonusText: '初始：生命 150 · 伤害 +20% · 弹药 +40%' },
-  { name: '分拣车间', desc: '铁锈兽登场，重装推进', n: 30, span: 5, budget: 11, pool: [['termite', 4], ['flea', 2], ['oil', 1.5], ['spitter', 1.5], ['rust', 0.9]],
+  { name: '分拣车间', desc: '铁锈兽登场，重装推进', n: 30, span: 5, budget: 11, pool: [['termite', 3.3], ['flea', 1.6], ['oil', 1.3], ['spitter', 1.3], ['rust', 0.85], ['sporeling', 0.8], ['asphalt', 0.7], ['woodborer', 0.55]],
     bonus: { hp: 150, dmg: 1.25, rate: 1.05, ammoFrac: 0.5 }, bonusText: '初始：生命 150 · 伤害 +25% · 射速 +5% · 弹药 +50%' },
-  { name: '质检中心', desc: '远程压制加近战虫潮', n: 30, span: 5, budget: 12, pool: [['termite', 4], ['flea', 2], ['oil', 1.5], ['spitter', 1.6], ['rust', 1.0]],
+  { name: '质检中心', desc: '远程压制加近战虫潮', n: 30, span: 5, budget: 12, pool: [['termite', 3.2], ['flea', 1.6], ['oil', 1.2], ['spitter', 1.2], ['rust', 0.9], ['soldier', 0.6], ['sporepod', 0.6], ['hyphae', 0.5], ['sporeling', 0.6], ['asphalt', 0.5], ['woodborer', 0.4], ['moldspread', 0.4], ['rustspike', 0.6], ['glueclot', 0.6]],
     bonus: { hp: 175, dmg: 1.35, rate: 1.10, crit: 0.08, ammoFrac: 0.5 }, bonusText: '初始：生命 175 · 伤害 +35% · 射速 +10% · 弹药 +50%' },
-  { name: '喷涂线', desc: '虫群数量全面升级', n: 30, span: 5.5, budget: 15, pool: [['termite', 4], ['flea', 2], ['oil', 1.5], ['spitter', 1.6], ['rust', 1.0]],
+  { name: '喷涂线', desc: '虫群数量全面升级', n: 30, span: 5.5, budget: 15, pool: [['termite', 3.0], ['flea', 1.5], ['oil', 1.2], ['spitter', 1.2], ['rust', 0.9], ['soldier', 0.5], ['sporepod', 0.6], ['hyphae', 0.5], ['sporeling', 0.6], ['asphalt', 0.5], ['woodborer', 0.4], ['moldspread', 0.5], ['rustspike', 0.6], ['glueclot', 0.6], ['oilmoth', 0.7], ['tarball', 0.6], ['broodlarva', 0.35], ['groutworm', 0.6], ['staticball', 0.7]],
     bonus: { hp: 200, dmg: 1.50, rate: 1.10, crit: 0.08, ammoFrac: 0.6 }, bonusText: '初始：生命 200 · 伤害 +50% · 射速 +10% · 弹药 +60%' },
   { name: '原料罐区', desc: '爆炸桶密布的危险地带', n: 30, span: 5.5, budget: 17, pool: [['termite', 4], ['flea', 2], ['oil', 1.8], ['spitter', 1.6], ['rust', 1.1]],
     bonus: { hp: 200, dmg: 1.60, rate: 1.15, crit: 0.10, regen: 0.5, ammoFull: true }, bonusText: '初始：生命 200 · 伤害 +60% · 射速 +15% · 弹药全满' },
@@ -574,8 +590,10 @@ const STAGES = [
 ];
 /* ===== 第一季波次生成器（每关 30 波，逐波加压，每 5 波一次虫潮总攻） ===== */
 function mulberry32(a0) { return function () { a0 |= 0; a0 = a0 + 0x6D2B79F5 | 0; let t = Math.imul(a0 ^ a0 >>> 15, 1 | a0); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const ENEMY_PTS = { termite: 1, flea: 1.5, oil: 5, spitter: 3.5, rust: 14 };
-const WAVE_NAMES = { termite: '白蚁潮', flea: '跳蚤风暴', oil: '油污来袭', spitter: '霉菌孢子', rust: '锈蚀重装', mixed: '全面入侵', swarm: '虫潮总攻' };
+const ENEMY_PTS = { termite: 1, flea: 1.5, oil: 5, spitter: 3.5, rust: 14,
+  dustmite: 0.5, soldier: 3, sporepod: 2, hyphae: 2, sporeling: 3.5, asphalt: 3, woodborer: 4, moldspread: 4, rustspike: 5, glueclot: 3, oilmoth: 3, tarball: 6, broodlarva: 8, groutworm: 4, staticball: 4 };
+const WAVE_NAMES = { termite: '白蚁潮', flea: '跳蚤风暴', oil: '油污来袭', spitter: '霉菌孢子', rust: '锈蚀重装', mixed: '全面入侵', swarm: '虫潮总攻',
+  dustmite: '灰尘螨群', soldier: '兵蚁冲锋', sporepod: '孢子自爆', hyphae: '菌丝蔓延', sporeling: '孢子齐射', asphalt: '沥青渗流', woodborer: '蛀木啃噬', moldspread: '霉斑扩散', rustspike: '锈钉突刺', glueclot: '凝块黏滞', oilmoth: '油膜飞弹', tarball: '焦油分裂', broodlarva: '幼虫孵化', groutworm: '美缝铺带', staticball: '静电连锁' };
 function buildStageWaves(si) {
   const st = STAGES[si];
   const rng = mulberry32(97531 + si * 131);
@@ -758,6 +776,14 @@ function killEnemy(e) {
   Sfx.kill(e.def.big);
   dropXp(e.x, e.y, e.def.xp);
   if (e.type === 'oil' && !suppressSplit) { for (let i = 0; i < 2; i++) { const a = rand(TAU); spawnEnemy('oillet', e.x + Math.cos(a) * r * 0.6, e.y + Math.sin(a) * r * 0.6, true); } }
+  if (e.type === 'tarball' && !suppressSplit) { for (let i = 0; i < 3; i++) { const a = rand(TAU); spawnEnemy('oillet', e.x + Math.cos(a) * r * 0.6, e.y + Math.sin(a) * r * 0.6, true); } }
+  if (e.type === 'hyphae') zones.push({ x: e.x, y: e.y, r: 60, t: 5, max: 5, slowPlayer: true });
+  if (e.type === 'staticball') {                     // 死亡连锁放电（不计入武器伤害统计）
+    boomFx(e.x, e.y, 150, '#9fd0ff');
+    const ds = window.__dmgStat; window.__dmgStat = null;
+    for (const o of enemies) { if (!o.alive || o === e) continue; if (dist2(e.x, e.y, o.x, o.y) < 150 * 150) hurtEnemy(o, 40, false, 0, e.x, e.y, true); }
+    window.__dmgStat = ds;
+  }
   const roll = Math.random();
   if (!e.def.boss) {
     if (roll < 0.055) spawnPickup('hp', e.x, e.y);
@@ -1161,6 +1187,7 @@ function updatePlayer(dt) {
   p.invuln = Math.max(0, p.invuln - dt);
   p.dmgFlash = Math.max(0, p.dmgFlash - dt * 2.2);
   p.dashCd = Math.max(0, p.dashCd - dt);
+  if (p.slowT > 0) p.slowT -= dt;
   if (p.regen) p.hp = Math.min(p.maxHp, p.hp + p.regen * dt);
   let ix = 0, iy = 0;
   if (botOn) {
@@ -1210,8 +1237,9 @@ function updatePlayer(dt) {
     p.ghostT -= dt;
     if (p.ghostT <= 0) { p.ghostT = 0.025; p.ghosts.push({ x: p.x, y: p.y, ang: p.aim, t: 0.22, max: 0.22 }); if (p.ghosts.length > 14) p.ghosts.shift(); }
   } else {
-    p.x += (ix * p.speed + p.kx) * dt;
-    p.y += (iy * p.speed + p.ky) * dt;
+    const pslow = p.slowT > 0 ? 0.6 : 1;
+    p.x += (ix * p.speed * pslow + p.kx) * dt;
+    p.y += (iy * p.speed * pslow + p.ky) * dt;
   }
   const kd = Math.exp(-6 * dt);
   p.kx *= kd; p.ky *= kd;
@@ -1366,6 +1394,111 @@ function separateEnemies() {
     }
   }
 }
+const NEW_TYPES = { dustmite: 1, soldier: 1, sporepod: 1, hyphae: 1, sporeling: 1, asphalt: 1, woodborer: 1, moldspread: 1, rustspike: 1, glueclot: 1, oilmoth: 1, tarball: 1, broodlarva: 1, groutworm: 1, staticball: 1 };
+function updateNewAI(e, dt, ux, uy, d, sp) {      // 第一批新怪 AI（机制全部复用现有系统）
+  const p = player;
+  switch (e.type) {
+    case 'dustmite': {                            // 成群小怪：蛇形逼近
+      const a = e.ang + Math.sin(gTime * 7 + e.seed) * 0.5;
+      e.vx = Math.cos(a) * sp; e.vy = Math.sin(a) * sp; break;
+    }
+    case 'soldier': {                             // 蓄力冲锋（复用 BOSS tele→charge 状态机）
+      if (e.state === 'chase') {
+        e.vx = ux * sp; e.vy = uy * sp; e.atkT -= dt;
+        if (e.atkT <= 0 && d < 340) { e.attack = 'charge'; e.state = 'tele'; e.stateT = 0.45; e.tx = p.x; e.ty = p.y; e.atkT = rand(2.6, 3.6); }
+      } else if (e.state === 'tele') {
+        e.vx = 0; e.vy = 0; e.stateT -= dt;
+        if (e.stateT <= 0) { const a = Math.atan2(e.ty - e.y, e.tx - e.x); e.state = 'charge'; e.stateT = 0.42; e.cvx = Math.cos(a) * 520; e.cvy = Math.sin(a) * 520; }
+      } else { e.vx = e.cvx; e.vy = e.cvy; e.stateT -= dt; if (e.stateT <= 0) e.state = 'chase'; }
+      break;
+    }
+    case 'sporepod': {                            // 自爆：贴近 0.6s 后膨胀自爆
+      if (e.fuse > 0) {
+        e.fuse -= dt; e.vx = ux * sp * 0.4; e.vy = uy * sp * 0.4;
+        if (e.fuse <= 0) {
+          boomFx(e.x, e.y, 120, '#b9d67a');
+          if (dist2(e.x, e.y, p.x, p.y) < (120 + p.r) * (120 + p.r)) hurtPlayer(e.dmg * 1.6, e.x, e.y, 260);
+          killEnemy(e);
+        }
+      } else { e.vx = ux * sp; e.vy = uy * sp; if (d < 95) e.fuse = 0.6; }
+      break;
+    }
+    case 'sporeling': {                           // 三连扇形弹
+      e.vx = d < 300 ? -ux * sp : (d > 520 ? ux * sp : -uy * sp * 0.7);
+      e.vy = d < 300 ? -uy * sp : (d > 520 ? uy * sp : ux * sp * 0.7);
+      e.fireT -= dt;
+      if (e.fireT <= 0 && d < 760) {
+        e.fireT = rand(2.2, 3.0) / (1 + stageIdx * 0.025);
+        const base = Math.atan2(p.y - e.y, p.x - e.x);
+        for (let i = -1; i <= 1; i++) { const a = base + i * 0.22; eBullets.push({ x: e.x + Math.cos(a) * e.r, y: e.y + Math.sin(a) * e.r, vx: Math.cos(a) * 330, vy: Math.sin(a) * 330, r: 6, dmg: e.dmg, life: 4, kind: 'spit' }); }
+        Sfx.shoot('spit'); e.shootAnim = 0.25;
+      }
+      break;
+    }
+    case 'asphalt': case 'groutworm': {           // 沿途留油膜 / 直线铺减速带
+      e.vx = ux * sp; e.vy = uy * sp;
+      e.zoneT = (e.zoneT || 0) - dt;
+      if (e.zoneT <= 0) { const big = e.type === 'asphalt'; e.zoneT = big ? 0.9 : 0.45; zones.push({ x: e.x, y: e.y, r: big ? 34 : 26, t: big ? 4 : 3, max: big ? 4 : 3, slowPlayer: true }); }
+      break;
+    }
+    case 'woodborer': {                           // 啃掩体：目标改为最近的货架/箱子
+      let best = null, bd = 1e9;
+      for (const c of crates) { if (!c.alive) continue; const dd = dist2(e.x, e.y, c.x, c.y); if (dd < bd) { bd = dd; best = c; } }
+      for (const so of solids) { if (so.broken || so.kind === 'wall') continue; const cx = clamp(e.x, so.x, so.x + so.w), cy = clamp(e.y, so.y, so.y + so.h), dd = dist2(e.x, e.y, cx, cy); if (dd < bd) { bd = dd; best = so; } }
+      if (best) {
+        const tx = best.w !== undefined ? clamp(e.x, best.x, best.x + best.w) : best.x, ty = best.h !== undefined ? clamp(e.y, best.y, best.y + best.h) : best.y;
+        const ddx = tx - e.x, ddy = ty - e.y, dl = Math.hypot(ddx, ddy) || 1;
+        e.vx = ddx / dl * sp; e.vy = ddy / dl * sp;
+        if (dl < e.r + 6) {
+          e.vx = 0; e.vy = 0; e.chewT = (e.chewT || 0) - dt;
+          if (e.chewT <= 0) { e.chewT = 0.8; if (best.w !== undefined) { best.broken = true; best.brokenT = gTime; crushFx(best); } else damageCrate(best, 40); }
+        }
+      } else { e.vx = ux * sp; e.vy = uy * sp; }
+      break;
+    }
+    case 'moldspread': {                          // 光环：友军回血 + 短暂加速
+      e.vx = ux * sp; e.vy = uy * sp;
+      e.auraT = (e.auraT || 0) - dt;
+      if (e.auraT <= 0) { e.auraT = 0.5; for (const o of enemies) { if (!o.alive || o === e) continue; if (dist2(e.x, e.y, o.x, o.y) < 170 * 170) { o.hp = Math.min(o.maxHp, o.hp + o.maxHp * 0.03); o.hasteT = 0.8; } } }
+      break;
+    }
+    case 'rustspike': {                           // 近身爆发 + 击退
+      if (e.state === 'burst') {
+        e.vx = 0; e.vy = 0; e.stateT -= dt;
+        if (e.stateT <= 0) { if (d < 150) hurtPlayer(e.dmg, e.x, e.y, 420); boomFx(e.x, e.y, 90, '#ff7a4a'); e.state = 'chase'; e.atkT = rand(2.4, 3.2); }
+      } else { e.vx = ux * sp; e.vy = uy * sp; e.atkT -= dt; if (e.atkT <= 0 && d < 130) { e.state = 'burst'; e.stateT = 0.4; } }
+      break;
+    }
+    case 'glueclot': {                            // 命中黏住玩家（减速 2s）
+      e.vx = ux * sp; e.vy = uy * sp;
+      if (e.glueCd > 0) e.glueCd -= dt;
+      else if (d < e.r + p.r + 4) { e.glueCd = 2.5; p.slowT = 2; }
+      break;
+    }
+    case 'oilmoth': {                             // 抛射油弹（落地留池）
+      e.vx = d < 280 ? -ux * sp : (d > 480 ? ux * sp : -uy * sp * 0.7);
+      e.vy = d < 280 ? -uy * sp : (d > 480 ? uy * sp : ux * sp * 0.7);
+      e.fireT -= dt;
+      if (e.fireT <= 0 && d < 700) {
+        e.fireT = rand(2.6, 3.4) / (1 + stageIdx * 0.025);
+        const tt = clamp(d / 300, 0.5, 1.6), a = Math.atan2(p.y - e.y, p.x - e.x);
+        eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * d / tt, vy: Math.sin(a) * d / tt, r: 8, dmg: e.dmg, life: tt, kind: 'oil', pool: true });
+        Sfx.shoot('spit'); e.shootAnim = 0.25;
+      }
+      break;
+    }
+    case 'broodlarva': {                          // 召唤白蚁兵（每 6s 2 只）
+      e.vx = ux * sp * 0.6; e.vy = uy * sp * 0.6;
+      e.summonT = (e.summonT === undefined ? 3 : e.summonT) - dt;
+      if (e.summonT <= 0 && countEnemies() < 180) {
+        e.summonT = 6;
+        for (let i = 0; i < 2; i++) { const a = rand(TAU), o = spawnEnemy('termite', e.x + Math.cos(a) * (e.r + 14), e.y + Math.sin(a) * (e.r + 14), true); if (o) popFx(o.x, o.y, o.def.goo); }
+      }
+      break;
+    }
+    default: e.vx = ux * sp; e.vy = uy * sp;       // hyphae / tarball / staticball：直线追击（死亡效果在 killEnemy）
+  }
+}
 function updateEnemies(dt) {
   const p = player;
   for (let i = enemies.length - 1; i >= 0; i--) if (!enemies[i].alive) { enemies[i] = enemies[enemies.length - 1]; enemies.pop(); }
@@ -1380,7 +1513,8 @@ function updateEnemies(dt) {
     const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
     const ux = dx / d, uy = dy / d;
     e.ang = Math.atan2(dy, dx);
-    let sp = e.def.speed * slow;
+    if (e.hasteT > 0) e.hasteT -= dt;
+    let sp = e.def.speed * slow * (e.hasteT > 0 ? 1.25 : 1);
     switch (e.type) {
       case 'flea': {
         e.hopT -= dt;
@@ -1405,7 +1539,7 @@ function updateEnemies(dt) {
         break;
       }
       case 'boss': updateBossAI(e, dt); break;
-      default: e.vx = ux * sp; e.vy = uy * sp; break;
+      default: if (NEW_TYPES[e.type]) updateNewAI(e, dt, ux, uy, d, sp); else { e.vx = ux * sp; e.vy = uy * sp; } break;
     }
     if (e.type === 'boss') {
       e.x += (e.vx + e.kx) * dt; e.y += (e.vy + e.ky) * dt;
@@ -1433,6 +1567,7 @@ function updateEBullets(dt) {
     if (!dead && state === 'playing' && dist2(b.x, b.y, player.x, player.y) < (b.r + player.r) * (b.r + player.r)) {
       hurtPlayer(b.dmg, b.x - b.vx * 0.05, b.y - b.vy * 0.05, 90); dead = true;
     }
+    if (dead && b.pool) zones.push({ x: b.x, y: b.y, r: 46, t: 4, max: 4, slowPlayer: true });
     if (dead) { eBullets[i] = eBullets[eBullets.length - 1]; eBullets.pop(); }
   }
 }
@@ -1444,6 +1579,7 @@ function updateZones(dt) {
       if (!e.alive) continue;
       if (dist2(e.x, e.y, z.x, z.y) < z.r * z.r) applySlow(e, 0.5, 0.35);
     }
+    if (z.slowPlayer && state === 'playing' && dist2(player.x, player.y, z.x, z.y) < z.r * z.r) player.slowT = Math.max(player.slowT || 0, 0.35);
   }
 }
 function updateBullets(dt) {
@@ -1619,6 +1755,13 @@ function update(dt) {
 function drawZones() {
   for (const z of zones) {
     const a = z.t / z.max;
+    if (z.slowPlayer) {                                    // 玩家减速区：冷灰薄膜 + 边缘辉光（无亮环）
+      const gr = ctx.createRadialGradient(z.x, z.y, z.r * 0.2, z.x, z.y, z.r);
+      gr.addColorStop(0, 'rgba(120,140,150,' + (0.10 + 0.10 * a).toFixed(3) + ')'); gr.addColorStop(0.8, 'rgba(110,130,140,' + (0.18 + 0.14 * a).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(110,130,140,0)');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, TAU); ctx.fill();
+      for (let i = 0; i < 4; i++) { const ang = i * 1.57 + z.y * 0.01 + gTime * 0.4; ctx.fillStyle = 'rgba(190,205,212,' + (0.16 * a).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(z.x + Math.cos(ang) * z.r * 0.5, z.y + Math.sin(ang) * z.r * 0.5, 3 + 2 * Math.sin(gTime * 3 + i), 0, TAU); ctx.fill(); }
+      continue;
+    }
     ctx.fillStyle = 'rgba(255,190,60,' + (0.13 + 0.10 * a).toFixed(3) + ')';
     ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, TAU); ctx.fill();
     ctx.strokeStyle = 'rgba(255,210,90,' + (0.15 + 0.35 * a).toFixed(3) + ')'; ctx.lineWidth = 3;
@@ -1869,7 +2012,7 @@ function drawMarkers() {
 function drawEnemy(e) {
   const r = e.r, t = gTime, flash = e.hitFlash > 0, spr = SPR[e.type];
   ctx.drawImage(SHADOW_SPR, e.x - r * 1.35 + 3, e.y - r * 0.2, r * 2.7, r * 1.35);      // 柔边投影（偏移与左上光源一致）
-  if (e.type === 'boss' && e.state === 'tele' && e.attack === 'charge') {
+  if ((e.type === 'boss' || e.type === 'soldier') && e.state === 'tele' && e.attack === 'charge') {
     ctx.strokeStyle = 'rgba(255,60,40,0.45)'; ctx.lineWidth = 12; ctx.setLineDash([22, 16]);
     ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + (e.tx - e.x) * 2, e.y + (e.ty - e.y) * 2); ctx.stroke();
     ctx.setLineDash([]);
@@ -1880,6 +2023,7 @@ function drawEnemy(e) {
     let f = Math.floor((t * spr.fps + e.seed) % row.length);
     if (e.type === 'flea') { if (e.hopT2 > 0) f = row.length - 1; else if (e.hopT < 0.22) f = row.length - 2; }
     if (e.type === 'spitter' && e.fireT < 0.4) f = row.length - 1;
+    if (e.type === 'sporepod' && e.fuse > 0) f = row.length - 1;
     const s = spr.size;
     if (e.type === 'boss' && e.enraged) { ctx.globalAlpha = 0.55 + 0.25 * Math.sin(t * 9); ctx.drawImage(spr.glow[v], -s / 2, -s / 2, s, s); ctx.globalAlpha = 1; }
     ctx.drawImage(row[f], -s / 2, -s / 2, s, s);
@@ -2096,6 +2240,200 @@ function sprBoss(g, R, o) {                     // 焦油聚合体：外层甲�
   g.restore();
   path(); g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 1.5; g.stroke();
 }
+function sprDustmite(g, R, o) {              // 灰尘螨：极小圆体 + 8 条短足 + 绒毛
+  const ph = o.phase * TAU;
+  g.strokeStyle = 'rgba(70,64,56,0.85)'; g.lineWidth = Math.max(1.2, 0.16 * R); g.lineCap = 'round';
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.3, sw = Math.sin(ph + i) * 0.25; g.beginPath(); g.moveTo(Math.cos(a) * R * 0.6, Math.sin(a) * R * 0.6); g.lineTo(Math.cos(a + sw) * R * 1.25, Math.sin(a + sw) * R * 1.25); g.stroke(); }
+  g.fillStyle = '#4f4a42'; g.beginPath(); g.arc(0, 0, R * 0.85, 0, TAU); g.fill();
+  const gr = g.createRadialGradient(-0.25 * R, -0.3 * R, R * 0.1, 0, 0, R * 0.95);
+  gr.addColorStop(0, 'rgba(140,132,118,0.6)'); gr.addColorStop(1, 'rgba(30,26,22,0.85)');
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * 0.85, 0, TAU); g.fill();
+  for (let i = 0; i < 6; i++) { const a = i * 1.05 + o.variant; g.fillStyle = 'rgba(170,160,142,0.25)'; g.beginPath(); g.arc(Math.cos(a) * R * 0.4, Math.sin(a) * R * 0.4, R * 0.12, 0, TAU); g.fill(); }
+}
+function sprSoldier(g, R, o) {               // 白蚁兵蚁：长头 + 一对大颚 + 骨白甲壳（与白蚁兵区分）
+  const ph = o.phase * TAU;
+  g.lineCap = 'round';
+  const open = 0.18 + Math.abs(Math.sin(ph)) * 0.22;
+  g.strokeStyle = 'rgba(58,52,38,0.9)'; g.lineWidth = Math.max(1.8, 0.18 * R);
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0.75 * R, s * 0.18 * R); g.quadraticCurveTo(1.35 * R, s * (0.25 + open) * R, 1.75 * R, s * open * 0.5 * R); g.stroke(); }
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const lx = (0.2 - i * 0.4) * R, sw = Math.sin(ph + i * 2 + s) * 0.14 * R; g.lineWidth = Math.max(1.4, 0.12 * R); g.strokeStyle = 'rgba(58,52,38,0.75)'; g.beginPath(); g.moveTo(lx, s * 0.25 * R); g.lineTo(lx + sw, s * 0.8 * R); g.stroke(); }
+  const seg = (cx, rx, ry, c) => { g.beginPath(); g.ellipse(cx * R, 0, rx * R, ry * R, 0, 0, TAU); g.fillStyle = c; g.fill(); };
+  seg(-0.55, 0.62, 0.44, '#b8ae94'); seg(0.1, 0.36, 0.32, '#c6bca2'); seg(0.68, 0.42, 0.34, '#d2c9b0');
+  const sh = (cx, rx, ry) => { const gr = g.createRadialGradient((cx - 0.15) * R, -0.2 * R, R * 0.1, cx * R, 0, rx * R * 1.2); gr.addColorStop(0, 'rgba(244,236,216,0.5)'); gr.addColorStop(1, 'rgba(70,62,46,0.8)'); g.fillStyle = gr; g.beginPath(); g.ellipse(cx * R, 0, rx * R, ry * R, 0, 0, TAU); g.fill(); };
+  sh(-0.55, 0.62, 0.44); sh(0.1, 0.36, 0.32); sh(0.68, 0.42, 0.34);
+  g.fillStyle = 'rgba(58,52,38,0.5)'; for (const bx of [-0.85, -0.55, -0.25]) { g.beginPath(); g.ellipse(bx * R, 0, 0.04 * R, 0.42 * R, 0, 0, TAU); g.fill(); }
+}
+function sprSporepod(g, R, o) {              // 孢子囊虫：鼓胀囊体 + 内部发光核（自爆前膨胀）
+  const sw = o.swell || 0, k = 1 + sw * 0.22;
+  g.strokeStyle = 'rgba(40,48,34,0.85)'; g.lineWidth = Math.max(1.4, 0.12 * R); g.lineCap = 'round';
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.5, sw2 = Math.sin(o.phase * TAU + i) * 0.2; g.beginPath(); g.moveTo(Math.cos(a) * R * 0.7, Math.sin(a) * R * 0.7); g.lineTo(Math.cos(a + sw2) * R * 1.2 * k, Math.sin(a + sw2) * R * 1.2 * k); g.stroke(); }
+  g.fillStyle = '#3d4a36'; g.beginPath(); g.arc(0, 0, R * 0.92 * k, 0, TAU); g.fill();
+  const gr = g.createRadialGradient(-0.2 * R, -0.25 * R, R * 0.1, 0, 0, R * 1.05 * k);
+  gr.addColorStop(0, 'rgba(150,168,110,0.6)'); gr.addColorStop(0.6, 'rgba(61,74,54,0)'); gr.addColorStop(1, 'rgba(22,28,20,0.88)');
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * 0.92 * k, 0, TAU); g.fill();
+  const cg = g.createRadialGradient(0, 0, R * 0.05, 0, 0, R * 0.5 * k);
+  cg.addColorStop(0, 'rgba(200,225,130,' + (0.35 + 0.5 * sw).toFixed(2) + ')'); cg.addColorStop(1, 'rgba(200,225,130,0)');
+  g.fillStyle = cg; g.beginPath(); g.arc(0, 0, R * 0.5 * k, 0, TAU); g.fill();
+}
+function sprHyphae(g, R, o) {                // 菌丝爬行者：放射状菌丝网 + 小核
+  const ph = o.phase * TAU;
+  g.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * TAU + o.variant, w = Math.sin(ph + i * 1.7) * 0.18;
+    g.strokeStyle = i % 2 ? 'rgba(120,136,98,0.75)' : 'rgba(86,100,72,0.75)'; g.lineWidth = Math.max(1.2, 0.09 * R);
+    g.beginPath(); g.moveTo(Math.cos(a) * R * 0.25, Math.sin(a) * R * 0.25);
+    g.quadraticCurveTo(Math.cos(a + w) * R * 0.8, Math.sin(a + w) * R * 0.8, Math.cos(a + w * 1.6) * R * 1.45, Math.sin(a + w * 1.6) * R * 1.45);
+    g.stroke();
+    g.fillStyle = 'rgba(150,166,120,0.55)'; g.beginPath(); g.arc(Math.cos(a + w * 1.6) * R * 1.45, Math.sin(a + w * 1.6) * R * 1.45, R * 0.09, 0, TAU); g.fill();
+  }
+  g.fillStyle = '#3a4432'; g.beginPath(); g.arc(0, 0, R * 0.42, 0, TAU); g.fill();
+  const gr = g.createRadialGradient(-0.1 * R, -0.12 * R, R * 0.05, 0, 0, R * 0.45);
+  gr.addColorStop(0, 'rgba(150,166,120,0.55)'); gr.addColorStop(1, 'rgba(24,30,20,0.85)');
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * 0.42, 0, TAU); g.fill();
+}
+function sprSporeling(g, R, o) {             // 孢子射手：细长体 + 背上三联孢子囊
+  const ph = o.phase * TAU;
+  g.strokeStyle = 'rgba(40,48,34,0.85)'; g.lineWidth = Math.max(1.4, 0.12 * R); g.lineCap = 'round';
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const lx = (0.35 - i * 0.35) * R, sw = Math.sin(ph + i * 2.1 + s) * 0.15 * R; g.beginPath(); g.moveTo(lx, s * 0.2 * R); g.lineTo(lx + sw, s * 0.72 * R); g.stroke(); }
+  g.fillStyle = '#3f4b38'; g.beginPath(); g.ellipse(0, 0, R * 0.95, R * 0.42, 0, 0, TAU); g.fill();
+  const gr = g.createRadialGradient(-0.2 * R, -0.15 * R, R * 0.08, 0, 0, R * 0.9);
+  gr.addColorStop(0, 'rgba(140,156,106,0.55)'); gr.addColorStop(1, 'rgba(24,30,20,0.85)');
+  g.fillStyle = gr; g.beginPath(); g.ellipse(0, 0, R * 0.95, R * 0.42, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 3; i++) { const cx = (0.35 - i * 0.42) * R, rr = R * (0.30 - i * 0.03) * (1 + 0.06 * Math.sin(ph + i));
+    g.fillStyle = '#566546'; g.beginPath(); g.arc(cx, -0.05 * R, rr, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(170,190,120,0.4)'; g.beginPath(); g.arc(cx - rr * 0.25, -0.05 * R - rr * 0.3, rr * 0.45, 0, TAU); g.fill(); }
+  g.fillStyle = 'rgba(16,20,14,0.9)'; g.beginPath(); g.ellipse(0.9 * R, 0, 0.1 * R, 0.2 * R, 0, 0, TAU); g.fill();
+}
+function sprAsphalt(g, R, o) {               // 沥青爬虫：扁平多边形甲片 + 焦油光泽
+  const ph = o.phase * TAU, n = 7, pts = [];
+  for (let i = 0; i < n; i++) { const a = i / n * TAU + o.variant * 0.6, f = 0.82 + ((i * 5 + o.variant * 3) % 4) * 0.07; pts.push([Math.cos(a) * R * f * 1.15, Math.sin(a) * R * f * 0.8]); }
+  g.fillStyle = 'rgba(10,9,12,0.55)'; g.beginPath(); g.ellipse(0, R * 0.3, R * 1.2, R * 0.6, 0, 0, TAU); g.fill();
+  const poly = () => { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); };
+  poly(); g.fillStyle = '#1d1a20'; g.fill();
+  g.save(); poly(); g.clip();
+  const gr = g.createRadialGradient(-0.3 * R, -0.3 * R, R * 0.1, 0, 0, R * 1.3);
+  gr.addColorStop(0, 'rgba(84,76,92,0.75)'); gr.addColorStop(0.55, 'rgba(29,26,32,0)'); gr.addColorStop(1, 'rgba(10,9,12,0.9)');
+  g.fillStyle = gr; g.fillRect(-2 * R, -2 * R, 4 * R, 4 * R);
+  g.strokeStyle = 'rgba(120,110,134,0.3)'; g.lineWidth = 1;
+  for (let i = 0; i < 4; i++) { const y = (-0.5 + i * 0.3) * R + Math.sin(ph + i) * 0.04 * R; g.beginPath(); g.moveTo(-R, y); g.lineTo(R, y); g.stroke(); }
+  g.restore();
+  poly(); g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 1; g.stroke();
+  g.strokeStyle = 'rgba(30,26,32,0.9)'; g.lineWidth = Math.max(1.6, 0.14 * R); g.lineCap = 'round';
+  for (let i = 0; i < 6; i++) { const a = 0.5 + i * 0.9, sw = Math.sin(ph + i * 1.4) * 0.2; g.beginPath(); g.moveTo(Math.cos(a) * R * 0.85, Math.sin(a) * R * 0.6); g.lineTo(Math.cos(a + sw) * R * 1.3, Math.sin(a + sw) * R * 1.0); g.stroke(); }
+}
+function sprWoodborer(g, R, o) {             // 蛀木甲虫：圆柱形鞘翅 + 纵向棱脊 + 钻孔大颚
+  const ph = o.phase * TAU;
+  g.lineCap = 'round';
+  g.strokeStyle = 'rgba(46,36,26,0.9)'; g.lineWidth = Math.max(2, 0.16 * R);
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0.85 * R, s * 0.12 * R); g.lineTo(1.5 * R, s * (0.2 + 0.12 * Math.abs(Math.sin(ph))) * R); g.stroke(); }
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const lx = (0.3 - i * 0.4) * R, sw = Math.sin(ph + i * 2 + s) * 0.14 * R; g.lineWidth = Math.max(1.6, 0.13 * R); g.strokeStyle = 'rgba(46,36,26,0.8)'; g.beginPath(); g.moveTo(lx, s * 0.4 * R); g.lineTo(lx + sw, s * 0.95 * R); g.stroke(); }
+  g.fillStyle = '#4a3828'; g.beginPath(); g.ellipse(-0.15 * R, 0, R * 1.0, R * 0.62, 0, 0, TAU); g.fill();
+  g.save(); g.clip();
+  const gr = g.createRadialGradient(-0.3 * R, -0.25 * R, R * 0.1, 0, 0, R * 1.1);
+  gr.addColorStop(0, 'rgba(150,120,86,0.6)'); gr.addColorStop(0.55, 'rgba(74,56,40,0)'); gr.addColorStop(1, 'rgba(26,20,14,0.9)');
+  g.fillStyle = gr; g.fillRect(-2 * R, -2 * R, 4 * R, 4 * R);
+  g.strokeStyle = 'rgba(26,20,14,0.5)'; g.lineWidth = Math.max(1.2, 0.07 * R);
+  for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(-1.1 * R, i * 0.22 * R); g.lineTo(0.75 * R, i * 0.22 * R); g.stroke(); }
+  g.restore();
+  g.fillStyle = '#3a2c20'; g.beginPath(); g.ellipse(0.85 * R, 0, 0.32 * R, 0.36 * R, 0, 0, TAU); g.fill();
+  g.fillStyle = 'rgba(150,120,86,0.35)'; g.beginPath(); g.ellipse(0.8 * R, -0.12 * R, 0.14 * R, 0.1 * R, 0, 0, TAU); g.fill();
+}
+function sprMoldspread(g, R, o) {            // 霉斑扩散者：扁平圆盘 + 一圈孢子囊（光环）
+  const ph = o.phase * TAU;
+  g.fillStyle = 'rgba(12,16,10,0.5)'; g.beginPath(); g.ellipse(0, R * 0.35, R * 1.25, R * 0.7, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + o.variant, rr = R * (0.24 + 0.05 * Math.sin(ph + i));
+    g.fillStyle = '#4c5a40'; g.beginPath(); g.arc(Math.cos(a) * R * 0.92, Math.sin(a) * R * 0.92, rr, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(170,190,120,0.4)'; g.beginPath(); g.arc(Math.cos(a) * R * 0.92 - rr * 0.25, Math.sin(a) * R * 0.92 - rr * 0.3, rr * 0.45, 0, TAU); g.fill(); }
+  g.fillStyle = '#3a4634'; g.beginPath(); g.ellipse(0, 0, R * 0.72, R * 0.66, 0, 0, TAU); g.fill();
+  const gr = g.createRadialGradient(-0.2 * R, -0.2 * R, R * 0.08, 0, 0, R * 0.8);
+  gr.addColorStop(0, 'rgba(140,158,108,0.6)'); gr.addColorStop(1, 'rgba(20,26,18,0.88)');
+  g.fillStyle = gr; g.beginPath(); g.ellipse(0, 0, R * 0.72, R * 0.66, 0, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(170,190,120,' + (0.25 + 0.15 * Math.sin(ph * 2)).toFixed(2) + ')'; g.lineWidth = Math.max(1.2, 0.06 * R);
+  g.beginPath(); g.arc(0, 0, R * 0.45, 0, TAU); g.stroke();
+}
+function sprRustspike(g, R, o) {             // 锈钉刺猬：球体 + 放射锈钉
+  const ph = o.phase * TAU, n = 12;
+  g.strokeStyle = 'rgba(92,54,28,0.95)'; g.lineWidth = Math.max(2, 0.2 * R); g.lineCap = 'round';
+  for (let i = 0; i < n; i++) { const a = i / n * TAU + Math.sin(ph + i) * 0.05, l = R * (1.45 + (i % 2) * 0.25); g.beginPath(); g.moveTo(Math.cos(a) * R * 0.7, Math.sin(a) * R * 0.7); g.lineTo(Math.cos(a) * l, Math.sin(a) * l); g.stroke(); }
+  g.fillStyle = '#5a341c'; g.beginPath(); g.arc(0, 0, R * 0.86, 0, TAU); g.fill();
+  const gr = g.createRadialGradient(-0.25 * R, -0.3 * R, R * 0.1, 0, 0, R * 0.95);
+  gr.addColorStop(0, 'rgba(201,138,74,0.55)'); gr.addColorStop(0.6, 'rgba(90,52,28,0)'); gr.addColorStop(1, 'rgba(30,18,10,0.9)');
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * 0.86, 0, TAU); g.fill();
+  for (let i = 0; i < 10; i++) { const a = i * 2.39996 + o.variant, rr = (0.12 + (i % 4) * 0.16) * R; g.fillStyle = i % 2 ? 'rgba(30,18,10,0.5)' : 'rgba(201,138,74,0.25)'; g.beginPath(); g.arc(Math.cos(a) * rr, Math.sin(a) * rr, 0.07 * R, 0, TAU); g.fill(); }
+  g.fillStyle = 'rgba(255,90,42,0.7)'; g.beginPath(); g.ellipse(0.4 * R, 0, 0.06 * R, 0.28 * R, 0, 0, TAU); g.fill();
+}
+function sprGlueclot(g, R, o) {              // 除胶剂凝块：不规则胶团 + 拉丝
+  const ph = o.phase * TAU, n = 11, pts = [];
+  for (let i = 0; i <= n; i++) { const a = i / n * TAU, rr = R * (1 + Math.sin(a * 3 + ph * 0.6 + o.variant) * 0.16 + Math.sin(a * 5 - ph * 0.4) * 0.08); pts.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+  g.strokeStyle = 'rgba(190,180,150,0.35)'; g.lineWidth = Math.max(1.2, 0.07 * R); g.lineCap = 'round';
+  for (let i = 0; i < 5; i++) { const a = i * 1.2566 + o.variant, l = R * (1.25 + 0.2 * Math.sin(ph + i)); g.beginPath(); g.moveTo(Math.cos(a) * R * 0.8, Math.sin(a) * R * 0.8); g.lineTo(Math.cos(a) * l, Math.sin(a) * l); g.stroke(); }
+  const path = () => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i <= n; i++) g.lineTo(pts[i][0], pts[i][1]); g.closePath(); };
+  path(); g.fillStyle = '#6f6a58'; g.fill();
+  g.save(); path(); g.clip();
+  const gr = g.createRadialGradient(-0.25 * R, -0.3 * R, R * 0.1, 0, 0, R * 1.25);
+  gr.addColorStop(0, 'rgba(214,206,176,0.7)'); gr.addColorStop(0.5, 'rgba(111,106,88,0)'); gr.addColorStop(1, 'rgba(36,34,28,0.88)');
+  g.fillStyle = gr; g.fillRect(-2 * R, -2 * R, 4 * R, 4 * R);
+  g.fillStyle = 'rgba(240,232,206,0.35)'; g.beginPath(); g.ellipse(-0.3 * R, -0.4 * R, 0.34 * R, 0.14 * R, -0.5, 0, TAU); g.fill();
+  g.restore();
+  path(); g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 1; g.stroke();
+}
+function sprOilmoth(g, R, o) {               // 油膜飞蛾：三角双翅 + 绒毛体 + 油膜反光
+  const ph = o.phase * TAU, fl = Math.sin(ph) * 0.12;
+  for (const s of [-1, 1]) {
+    g.fillStyle = '#221c26'; g.beginPath(); g.moveTo(0.2 * R, s * 0.1 * R); g.lineTo(-0.5 * R, s * (1.35 + fl) * R); g.lineTo(-1.15 * R, s * (0.9 + fl) * R); g.lineTo(-0.75 * R, s * 0.15 * R); g.closePath(); g.fill();
+    const gr = g.createLinearGradient(0, 0, -1.1 * R, s * 1.3 * R);
+    gr.addColorStop(0, 'rgba(70,58,84,0.7)'); gr.addColorStop(1, 'rgba(16,13,20,0.85)');
+    g.fillStyle = gr; g.fill();
+    g.strokeStyle = 'rgba(160,140,190,0.22)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-0.1 * R, s * 0.2 * R); g.lineTo(-0.85 * R, s * 1.0 * R); g.stroke();
+  }
+  g.fillStyle = '#2a2430'; g.beginPath(); g.ellipse(0.1 * R, 0, R * 0.85, R * 0.3, 0, 0, TAU); g.fill();
+  const bg = g.createRadialGradient(-0.1 * R, -0.1 * R, R * 0.05, 0.1 * R, 0, R * 0.8);
+  bg.addColorStop(0, 'rgba(96,86,110,0.6)'); bg.addColorStop(1, 'rgba(16,13,20,0.88)');
+  g.fillStyle = bg; g.beginPath(); g.ellipse(0.1 * R, 0, R * 0.85, R * 0.3, 0, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(60,52,70,0.9)'; g.lineWidth = Math.max(1.2, 0.08 * R); g.lineCap = 'round';
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0.8 * R, s * 0.1 * R); g.quadraticCurveTo(1.2 * R, s * 0.35 * R, 1.4 * R, s * 0.6 * R); g.stroke(); }
+}
+function sprTarball(g, R, o) {               // 焦油团：大球 + 滴挂 + 油亮高光
+  const ph = o.phase * TAU;
+  g.fillStyle = 'rgba(8,7,10,0.6)'; g.beginPath(); g.ellipse(0, R * 0.5, R * 1.2, R * 0.55, 0, 0, TAU); g.fill();
+  g.fillStyle = '#16131a'; g.beginPath(); g.arc(0, 0, R * 0.98, 0, TAU); g.fill();
+  const gr = g.createRadialGradient(-0.3 * R, -0.35 * R, R * 0.1, 0, 0, R * 1.1);
+  gr.addColorStop(0, 'rgba(72,62,84,0.85)'); gr.addColorStop(0.5, 'rgba(22,19,26,0)'); gr.addColorStop(1, 'rgba(8,7,10,0.92)');
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * 0.98, 0, TAU); g.fill();
+  for (let i = 0; i < 6; i++) { const a = i * 1.05 + o.variant, pp = (o.phase + i * 0.17) % 1; g.fillStyle = 'rgba(22,19,26,0.92)'; g.beginPath(); g.ellipse(Math.cos(a) * R * (0.85 + pp * 0.25), Math.sin(a) * R * (0.85 + pp * 0.25), R * 0.16, R * (0.2 + pp * 0.12), a, 0, TAU); g.fill(); }
+  g.fillStyle = 'rgba(200,190,220,0.2)'; g.beginPath(); g.ellipse(-0.32 * R, -0.42 * R, 0.36 * R, 0.16 * R, -0.5, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(120,104,150,0.25)'; g.lineWidth = Math.max(1.2, 0.06 * R); g.beginPath(); g.arc(0, 0, R * 0.6, ph, ph + 1.4); g.stroke();
+}
+function sprBroodlarva(g, R, o) {            // 蚁后幼虫：肥厚分节 + 卵囊
+  const ph = o.phase * TAU;
+  for (let i = 0; i < 6; i++) { const t = i / 5, cx = (0.75 - t * 1.5) * R, rr = R * (0.42 + 0.34 * Math.sin(t * Math.PI) + 0.03 * Math.sin(ph + i));
+    g.fillStyle = '#b3a78a'; g.beginPath(); g.ellipse(cx, 0, rr * 0.92, rr, 0, 0, TAU); g.fill();
+    const gr = g.createRadialGradient(cx - rr * 0.25, -rr * 0.3, rr * 0.1, cx, 0, rr);
+    gr.addColorStop(0, 'rgba(236,226,196,0.55)'); gr.addColorStop(0.6, 'rgba(179,167,138,0)'); gr.addColorStop(1, 'rgba(60,52,38,0.85)');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(cx, 0, rr * 0.92, rr, 0, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(60,52,38,0.45)'; g.lineWidth = 1; g.beginPath(); g.ellipse(cx, 0, rr * 0.92, rr, 0, 0, TAU); g.stroke(); }
+  for (let i = 0; i < 4; i++) { const cx = (0.35 - i * 0.42) * R; g.fillStyle = 'rgba(150,170,110,0.7)'; g.beginPath(); g.arc(cx, 0.12 * R * Math.sin(ph + i), R * 0.13, 0, TAU); g.fill(); }
+}
+function sprGroutworm(g, R, o) {             // 美缝剂蠕虫：细长分节虫体（蜿蜒）
+  const ph = o.phase * TAU, n = 9;
+  for (let i = 0; i < n; i++) { const t = i / (n - 1), x = (0.95 - t * 1.9) * R, y = Math.sin(t * 5 + ph) * R * 0.28, rr = R * (0.26 + 0.06 * Math.sin(t * Math.PI));
+    g.fillStyle = '#8c8f86'; g.beginPath(); g.arc(x, y, rr, 0, TAU); g.fill();
+    const gr = g.createRadialGradient(x - rr * 0.3, y - rr * 0.35, rr * 0.1, x, y, rr);
+    gr.addColorStop(0, 'rgba(224,226,214,0.6)'); gr.addColorStop(1, 'rgba(52,54,48,0.88)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, TAU); g.fill(); }
+  g.strokeStyle = 'rgba(52,54,48,0.8)'; g.lineWidth = Math.max(1.4, 0.1 * R); g.lineCap = 'round';
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(1.0 * R, s * 0.1 * R); g.lineTo(1.35 * R, s * 0.3 * R); g.stroke(); }
+}
+function sprStaticball(g, R, o) {            // 静电尘团：绒球 + 电弧
+  const ph = o.phase * TAU;
+  for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + o.variant, l = R * (0.95 + 0.25 * Math.abs(Math.sin(ph * 2 + i))); g.strokeStyle = 'rgba(120,124,132,0.5)'; g.lineWidth = Math.max(1, 0.06 * R); g.beginPath(); g.moveTo(Math.cos(a) * R * 0.6, Math.sin(a) * R * 0.6); g.lineTo(Math.cos(a) * l, Math.sin(a) * l); g.stroke(); }
+  g.fillStyle = '#3a3d44'; g.beginPath(); g.arc(0, 0, R * 0.82, 0, TAU); g.fill();
+  const gr = g.createRadialGradient(-0.25 * R, -0.3 * R, R * 0.08, 0, 0, R * 0.92);
+  gr.addColorStop(0, 'rgba(150,156,168,0.6)'); gr.addColorStop(0.6, 'rgba(58,61,68,0)'); gr.addColorStop(1, 'rgba(20,22,26,0.9)');
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * 0.82, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(170,210,255,0.75)'; g.lineWidth = Math.max(1.2, 0.07 * R); g.lineCap = 'round';
+  for (let i = 0; i < 3; i++) { const a = ph * 1.3 + i * 2.1, r0 = R * 0.35, r1 = R * 1.15; g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a + 0.25) * (r0 + r1) * 0.5, Math.sin(a + 0.25) * (r0 + r1) * 0.5); g.lineTo(Math.cos(a + 0.05) * r1, Math.sin(a + 0.05) * r1); g.stroke(); }
+}
 function bakeType(type, fn, o) {
   const R = ENEMY[type].r, size = sprSizeFor(R), k = sprScaleFor(R);
   const out = { frames: [], white: [], cold: [], glow: [], size, fps: o.fps, nVar: o.variants };
@@ -2119,6 +2457,21 @@ function bakeAllSprites() {
   SPR.spitter = bakeType('spitter', sprSpitter, { variants: 3, frames: 6, fps: 6, swell: true });
   SPR.rust = bakeType('rust', sprRust, { variants: 2, frames: 6, fps: 6 });
   SPR.boss = bakeType('boss', sprBoss, { variants: 1, frames: 4, fps: 8, glowColor: 'rgba(255,122,60,0.95)' });
+  SPR.dustmite = bakeType('dustmite', sprDustmite, { variants: 3, frames: 6, fps: 14 });
+  SPR.soldier = bakeType('soldier', sprSoldier, { variants: 3, frames: 6, fps: 10 });
+  SPR.sporepod = bakeType('sporepod', sprSporepod, { variants: 3, frames: 6, fps: 8, swell: true });
+  SPR.hyphae = bakeType('hyphae', sprHyphae, { variants: 3, frames: 6, fps: 6 });
+  SPR.sporeling = bakeType('sporeling', sprSporeling, { variants: 3, frames: 6, fps: 10 });
+  SPR.asphalt = bakeType('asphalt', sprAsphalt, { variants: 3, frames: 6, fps: 8 });
+  SPR.woodborer = bakeType('woodborer', sprWoodborer, { variants: 3, frames: 6, fps: 8 });
+  SPR.moldspread = bakeType('moldspread', sprMoldspread, { variants: 2, frames: 6, fps: 6 });
+  SPR.rustspike = bakeType('rustspike', sprRustspike, { variants: 3, frames: 6, fps: 8 });
+  SPR.glueclot = bakeType('glueclot', sprGlueclot, { variants: 3, frames: 6, fps: 6 });
+  SPR.oilmoth = bakeType('oilmoth', sprOilmoth, { variants: 3, frames: 6, fps: 12 });
+  SPR.tarball = bakeType('tarball', sprTarball, { variants: 2, frames: 6, fps: 5 });
+  SPR.broodlarva = bakeType('broodlarva', sprBroodlarva, { variants: 2, frames: 6, fps: 6 });
+  SPR.groutworm = bakeType('groutworm', sprGroutworm, { variants: 3, frames: 8, fps: 10 });
+  SPR.staticball = bakeType('staticball', sprStaticball, { variants: 3, frames: 6, fps: 10 });
   const s = 64, cv = mkCv(s, 1), g = cv.getContext('2d'), gr = g.createRadialGradient(s / 2, s / 2, 2, s / 2, s / 2, s / 2);
   gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.fillRect(0, 0, s, s); SHADOW_SPR = cv;
