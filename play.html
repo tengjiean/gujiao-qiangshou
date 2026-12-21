@@ -496,6 +496,7 @@ function spotFree(x, y, r) {
   return true;
 }
 function buildWorld() {
+  obsGridDirty = true;
   solids = BASE_SOLIDS.map(s => ({ x: s.x, y: s.y, w: s.w, h: s.h, kind: s.kind, broken: false }));
   crates = [];
   let tries = 0;
@@ -844,7 +845,7 @@ function damageCrate(c, dmg) {
 }
 function destroyCrate(c) {
   if (!c.alive) return;
-  c.alive = false;
+  c.alive = false; obsGridDirty = true;
   score += 10;
   splat(c.x, c.y, 30, 'rgba(0,0,0,0.5)', 0.35);
   debrisFx(c.x, c.y, c.color, 12, 22);
@@ -861,7 +862,7 @@ function damageBarrel(b, dmg) {
 }
 function explodeBarrel(b) {
   if (!b.alive) return;
-  b.alive = false;
+  b.alive = false; obsGridDirty = true;
   const R = 170, dmg = 240;
   for (const e of enemies) {
     if (!e.alive) continue;
@@ -1290,7 +1291,35 @@ function circleVsRect(x, y, r, rx, ry, rw, rh) {
   }
   return true;
 }
+let obsGrid = null, obsGridDirty = true;
+function buildObsGrid() {                                   // 障碍物空间网格（保持 solids → crates → barrels 的原始顺序，结果与全量遍历一致）
+  const n = GCOLS * GROWS;
+  obsGrid = new Array(n);
+  for (let i = 0; i < n; i++) obsGrid[i] = [];
+  const add = (o, x0, y0, x1, y1) => {
+    const gx0 = clamp(Math.floor(x0 / CELL), 0, GCOLS - 1), gx1 = clamp(Math.floor(x1 / CELL), 0, GCOLS - 1);
+    const gy0 = clamp(Math.floor(y0 / CELL), 0, GROWS - 1), gy1 = clamp(Math.floor(y1 / CELL), 0, GROWS - 1);
+    for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) obsGrid[gx + gy * GCOLS].push(o);
+  };
+  const M = 48;                                             // 覆盖最大碰撞半径
+  for (const so of solids) if (!so.broken) add(so, so.x - M, so.y - M, so.x + so.w + M, so.y + so.h + M);
+  for (const c of crates) if (c.alive) add(c, c.x - 25 - M, c.y - 25 - M, c.x + 25 + M, c.y + 25 + M);
+  for (const b of barrels) if (b.alive) add(b, b.x - b.r - M, b.y - b.r - M, b.x + b.r + M, b.y + b.r + M);
+  obsGridDirty = false;
+}
 function collideCircle(x, y, r) {
+  if (obsGridDirty || !obsGrid) buildObsGrid();
+  const cell = obsGrid[clamp(Math.floor(x / CELL), 0, GCOLS - 1) + clamp(Math.floor(y / CELL), 0, GROWS - 1) * GCOLS];
+  for (let i = 0; i < cell.length; i++) {
+    const o = cell[i];
+    if (o.kind !== undefined) { if (!o.broken && circleVsRect(x, y, r, o.x, o.y, o.w, o.h)) { x = _c.x; y = _c.y; } }
+    else if (o.label !== undefined) { if (o.alive && circleVsRect(x, y, r, o.x - 25, o.y - 25, 50, 50)) { x = _c.x; y = _c.y; } }
+    else { if (!o.alive) continue; const dx = x - o.x, dy = y - o.y, rr2 = r + o.r, d2 = dx * dx + dy * dy; if (d2 < rr2 * rr2) { const d = Math.sqrt(d2) || 1; x = o.x + dx / d * rr2; y = o.y + dy / d * rr2; } }
+  }
+  x = clamp(x, r, WORLD.w - r); y = clamp(y, r, WORLD.h - r);
+  return [x, y];
+}
+function collideCircleOld(x, y, r) {
   for (const s of solids) {
     if (s.broken) continue;
     if (circleVsRect(x, y, r, s.x, s.y, s.w, s.h)) { x = _c.x; y = _c.y; }
@@ -1307,7 +1336,9 @@ function collideCircle(x, y, r) {
   return [x, y];
 }
 function hitSolidPoint(x, y) {
-  for (const s of solids) { if (s.broken) continue; if (x > s.x && x < s.x + s.w && y > s.y && y < s.y + s.h) return true; }
+  if (obsGridDirty || !obsGrid) buildObsGrid();
+  const cell = obsGrid[clamp(Math.floor(x / CELL), 0, GCOLS - 1) + clamp(Math.floor(y / CELL), 0, GROWS - 1) * GCOLS];
+  for (let i = 0; i < cell.length; i++) { const s = cell[i]; if (s.kind === undefined || s.broken) continue; if (x > s.x && x < s.x + s.w && y > s.y && y < s.y + s.h) return true; }
   return false;
 }
 function screenToWorld(x, y) { return { x: x / VIEWZ + cam.x, y: y / VIEWZ + cam.y }; }
@@ -1386,7 +1417,7 @@ function bossCrush(e) {
   for (const s of solids) {
     if (s.broken || s.kind === 'wall') continue;
     const nx = clamp(e.x, s.x, s.x + s.w), ny = clamp(e.y, s.y, s.y + s.h);
-    if ((e.x - nx) * (e.x - nx) + (e.y - ny) * (e.y - ny) < e.r * e.r) { s.broken = true; s.brokenT = gTime; crushFx(s); }
+    if ((e.x - nx) * (e.x - nx) + (e.y - ny) * (e.y - ny) < e.r * e.r) { s.broken = true; s.brokenT = gTime; obsGridDirty = true; crushFx(s); }
   }
   for (const c of crates) if (c.alive && Math.abs(e.x - c.x) < e.r + 25 && Math.abs(e.y - c.y) < e.r + 25) destroyCrate(c);
   for (const b of barrels) if (b.alive && dist2(e.x, e.y, b.x, b.y) < (e.r + b.r) * (e.r + b.r)) explodeBarrel(b);
@@ -1481,7 +1512,7 @@ function updateNewAI(e, dt, ux, uy, d, sp) {      // 第一批新怪 AI（机制
         e.vx = ddx / dl * sp; e.vy = ddy / dl * sp;
         if (dl < e.r + 6) {
           e.vx = 0; e.vy = 0; e.chewT = (e.chewT || 0) - dt;
-          if (e.chewT <= 0) { e.chewT = 0.8; if (best.w !== undefined) { best.broken = true; best.brokenT = gTime; crushFx(best); } else damageCrate(best, 40); }
+          if (e.chewT <= 0) { e.chewT = 0.8; if (best.w !== undefined) { best.broken = true; best.brokenT = gTime; obsGridDirty = true; crushFx(best); } else damageCrate(best, 40); }
         }
       } else { e.vx = ux * sp; e.vy = uy * sp; }
       break;
@@ -2064,9 +2095,12 @@ function drawMarkers() {
     }
   }
 }
+const DARK_RIM = { oil: 0.34, oillet: 0.4, asphalt: 0.4, tarball: 0.36, screwling: 0.5, oilmoth: 0.36, amalgam: 0.3, scrapheap: 0.3, glueclot: 0.22, staticball: 0.22 };
 function drawEnemy(e) {
   const r = e.r, t = gTime, flash = e.hitFlash > 0, spr = SPR[e.type];
-  ctx.drawImage(SHADOW_SPR, e.x - r * 1.35 + 3, e.y - r * 0.2, r * 2.7, r * 1.35);      // 柔边投影（偏移与左上光源一致）
+  const dark = DARK_RIM[e.type];                                           // 暗色系：加强接触阴影做反衬
+  if (dark) { ctx.drawImage(SHADOW_SPR, e.x - r * 1.8 + 3, e.y - r * 0.3, r * 3.6, r * 1.9); ctx.drawImage(SHADOW_SPR, e.x - r * 1.2 + 2, e.y - r * 0.1, r * 2.4, r * 1.2); }
+  else ctx.drawImage(SHADOW_SPR, e.x - r * 1.35 + 3, e.y - r * 0.2, r * 2.7, r * 1.35);      // 柔边投影（偏移与左上光源一致）
   if ((e.type === 'boss' || e.type === 'soldier') && e.state === 'tele' && e.attack === 'charge') {
     ctx.strokeStyle = 'rgba(255,60,40,0.45)'; ctx.lineWidth = 12; ctx.setLineDash([22, 16]);
     ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + (e.tx - e.x) * 2, e.y + (e.ty - e.y) * 2); ctx.stroke();
@@ -2082,6 +2116,7 @@ function drawEnemy(e) {
     const s = spr.size;
     if (e.type === 'boss' && e.enraged) { ctx.globalAlpha = 0.55 + 0.25 * Math.sin(t * 9); ctx.drawImage(spr.glow[v], -s / 2, -s / 2, s, s); ctx.globalAlpha = 1; }
     ctx.drawImage(row[f], -s / 2, -s / 2, s, s);
+    if (dark && spr.rim) { ctx.globalAlpha = dark; ctx.drawImage(spr.rim[v], -s / 2, -s / 2, s, s); ctx.globalAlpha = 1; }   // 弱边缘光
     if (flash) { ctx.globalAlpha = 0.45; ctx.drawImage(spr.white[v], -s / 2, -s / 2, s, s); ctx.globalAlpha = 1; }
     if (e.slowT > 0) { ctx.globalAlpha = 0.3; ctx.drawImage(spr.cold[v], -s / 2, -s / 2, s, s); ctx.globalAlpha = 1; }
     if (e.dissolveT > 0) { ctx.globalAlpha = 0.75; ctx.drawImage(spr.glow[v], -s / 2, -s / 2, s, s); ctx.globalAlpha = 1; }
@@ -2616,16 +2651,17 @@ function sprAmalgam(g, R, o) {                // 复合污渍体（精英）：�
 }
 function bakeType(type, fn, o) {
   const R = ENEMY[type].r, size = sprSizeFor(R), k = sprScaleFor(R);
-  const out = { frames: [], white: [], cold: [], glow: [], size, fps: o.fps, nVar: o.variants };
+  const out = { frames: [], white: [], cold: [], glow: [], rim: [], size, fps: o.fps, nVar: o.variants };
   const mk = (oo) => { const cv = mkCv(size, k), g = cv.getContext('2d'); g.scale(k, k); g.translate(size / 2, size / 2); fn(g, R, oo); return cv; };
   const tint = (src, color) => { const cv = mkCv(size, k), g = cv.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, cv.width, cv.height); return cv; };
+  const rimOf = (src) => { const cv = mkCv(size, k), g = cv.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'destination-out'; g.drawImage(src, 2.2 * k, 2.2 * k); return cv; };   // 左上边缘光（擦掉右下偏移副本）
   const glow = (src, color) => { const cv = mkCv(size, k), g = cv.getContext('2d'); g.shadowColor = color; g.shadowBlur = 9 * k; g.drawImage(src, 0, 0); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'destination-out'; g.drawImage(src, 0, 0); return cv; };
   for (let v = 0; v < o.variants; v++) {
     const row = [];
     for (let f = 0; f < o.frames; f++) row.push(mk({ phase: f / o.frames, variant: v, swell: o.swell && f === o.frames - 1 ? 1 : 0 }));
     if (o.extra) for (const ex of o.extra) row.push(mk({ phase: ex.phase, variant: v, crouch: ex.crouch, stretch: ex.stretch }));
     out.frames.push(row);
-    out.white.push(tint(row[0], '#ffffff')); out.cold.push(tint(row[0], '#8fc4ff')); out.glow.push(glow(row[0], o.glowColor || 'rgba(110,255,80,0.95)'));
+    out.white.push(tint(row[0], '#ffffff')); out.cold.push(tint(row[0], '#8fc4ff')); out.glow.push(glow(row[0], o.glowColor || 'rgba(110,255,80,0.95)')); out.rim.push(rimOf(out.white[out.white.length - 1]));
   }
   return out;
 }
@@ -3265,6 +3301,7 @@ window.__G = {
   enemies() { return enemies; },
   cratesRaw() { return crates; },
   solidsRaw() { return solids; },
+  collideCheck() { let bad = 0, n = 0; for (let x = 60; x < WORLD.w - 60; x += 37) for (let y = 60; y < WORLD.h - 60; y += 41) { const a = collideCircle(x, y, 20), b = collideCircleOld(x, y, 20); n++; if (Math.abs(a[0] - b[0]) > 0.01 || Math.abs(a[1] - b[1]) > 0.01) bad++; } return { n, bad }; },
   barrels() { return barrels.map(b => ({ x: b.x, y: b.y, r: b.r, alive: b.alive, hp: b.hp, chain: b.chain })); },
   bossInfo() { return boss ? { hp: boss.hp, max: boss.maxHp, state: boss.state, enraged: boss.enraged, x: boss.x, y: boss.y } : null; }
 };
