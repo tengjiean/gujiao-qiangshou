@@ -557,7 +557,16 @@ const ENEMY = {
   tarball: { name: '焦油团', family: '油污', role: '死亡分裂 3 油滴', hp: 160, speed: 55, r: 24, dmg: 16, xp: 5, score: 45, goo: '#1c1820', big: true, slowRes: 0.3, kbRes: 0.5 },
   broodlarva: { name: '蚁后幼虫', family: '虫族', role: '召唤白蚁兵', hp: 200, speed: 40, r: 22, dmg: 8, xp: 7, score: 60, goo: '#c9bd9c', big: true, slowRes: 0.3, kbRes: 0.6 },
   groutworm: { name: '美缝剂蠕虫', family: '化学', role: '直线铺减速带', hp: 120, speed: 70, r: 15, dmg: 10, xp: 5, score: 34, goo: '#9a9d92', slowRes: 0.1 },
-  staticball: { name: '静电尘团', family: '灰尘', role: '死亡连锁放电', hp: 90, speed: 100, r: 16, dmg: 10, xp: 4, score: 32, goo: '#59606c', slowRes: 0 }
+  staticball: { name: '静电尘团', family: '灰尘', role: '死亡连锁放电', hp: 90, speed: 100, r: 16, dmg: 10, xp: 4, score: 32, goo: '#59606c', slowRes: 0 },
+  /* ===== 第二批新增 8 种（第 7~10 关）· 数值按 06 方案初值 ===== */
+  scrapheap: { name: '废铁聚合体', family: '铁锈', role: '死亡分裂 4 螺丝钉', hp: 300, speed: 60, r: 28, dmg: 18, xp: 8, score: 70, goo: '#6b4a34', big: true, slowRes: 0.35, kbRes: 0.6 },
+  screwling: { name: '螺丝钉', family: '铁锈', role: '分裂产物（极快）', hp: 20, speed: 170, r: 9, dmg: 6, xp: 1, score: 5, goo: '#8a6a4a', slowRes: 0 },
+  latexblob: { name: '白乳胶团', family: '化学', role: '二级分裂（2→2→2）', hp: 140, speed: 75, r: 20, dmg: 12, xp: 5, score: 40, goo: '#d8d4c4', slowRes: 0.2, kbRes: 0.3 },
+  scalesnail: { name: '水垢蜗牛', family: '水垢', role: '超高减速抗性重甲', hp: 400, speed: 40, r: 26, dmg: 22, xp: 9, score: 80, goo: '#9a9484', big: true, slowRes: 0.8, kbRes: 0.7 },
+  chromebeetle: { name: '镀层甲虫', family: '铁锈', role: '护盾：只有镀铬/润滑弹能破', hp: 180, speed: 75, r: 20, dmg: 16, xp: 6, score: 60, goo: '#8fa0b4', slowRes: 0.25, kbRes: 0.5 },
+  leech: { name: '免钉胶水蛭', family: '化学', role: '吸附玩家并吸血回血', hp: 100, speed: 110, r: 13, dmg: 7, xp: 4, score: 34, goo: '#7a8a6a', slowRes: 0 },
+  watermedusa: { name: '水渍水母', family: '水垢', role: '无视货架碰撞（穿墙）', hp: 80, speed: 60, r: 17, dmg: 12, xp: 4, score: 32, goo: '#5a7a86', slowRes: 0.1 },
+  amalgam: { name: '复合污渍体', family: '污垢', role: '精英：每局随机两种特性', hp: 600, speed: 70, r: 30, dmg: 20, xp: 15, score: 150, goo: '#4a3a52', big: true, slowRes: 0.4, kbRes: 0.7 }
 };
 /* 第一季关卡定义见 STAGES：每关自带 2~4 波 */
 
@@ -579,21 +588,23 @@ const STAGES = [
     bonus: { hp: 175, dmg: 1.35, rate: 1.10, crit: 0.08, ammoFrac: 0.5 }, bonusText: '初始：生命 175 · 伤害 +35% · 射速 +10% · 弹药 +50%' },
   { name: '喷涂线', desc: '虫群数量全面升级', n: 30, span: 5.5, budget: 15, pool: [['termite', 3.0], ['flea', 1.5], ['oil', 1.2], ['spitter', 1.2], ['rust', 0.9], ['soldier', 0.5], ['sporepod', 0.6], ['hyphae', 0.5], ['sporeling', 0.6], ['asphalt', 0.5], ['woodborer', 0.4], ['moldspread', 0.5], ['rustspike', 0.6], ['glueclot', 0.6], ['oilmoth', 0.7], ['tarball', 0.6], ['broodlarva', 0.35], ['groutworm', 0.6], ['staticball', 0.7]],
     bonus: { hp: 200, dmg: 1.50, rate: 1.10, crit: 0.08, ammoFrac: 0.6 }, bonusText: '初始：生命 200 · 伤害 +50% · 射速 +10% · 弹药 +60%' },
-  { name: '原料罐区', desc: '爆炸桶密布的危险地带', n: 30, span: 5.5, budget: 17, pool: [['termite', 4], ['flea', 2], ['oil', 1.8], ['spitter', 1.6], ['rust', 1.1]],
+  { name: '原料罐区', desc: '爆炸桶密布的危险地带', n: 30, span: 5.5, budget: 17, pool: [['termite', 3.2], ['flea', 1.6], ['oil', 1.5], ['spitter', 1.3], ['rust', 0.9], ['soldier', 0.4], ['sporepod', 0.4], ['sporeling', 0.5], ['rustspike', 0.5], ['scrapheap', 0.8], ['latexblob', 0.8], ['scalesnail', 0.6]],
     bonus: { hp: 200, dmg: 1.60, rate: 1.15, crit: 0.10, regen: 0.5, ammoFull: true }, bonusText: '初始：生命 200 · 伤害 +60% · 射速 +15% · 弹药全满' },
-  { name: '成品仓库', desc: '多兵种混编大军', n: 30, span: 6, budget: 18.5, pool: [['termite', 4], ['flea', 2], ['oil', 1.8], ['spitter', 1.7], ['rust', 1.2]],
+  { name: '成品仓库', desc: '多兵种混编大军', n: 30, span: 6, budget: 18.5, pool: [['termite', 3.0], ['flea', 1.5], ['oil', 1.4], ['spitter', 1.3], ['rust', 0.9], ['soldier', 0.4], ['sporepod', 0.4], ['sporeling', 0.5], ['rustspike', 0.5], ['scrapheap', 0.6], ['latexblob', 0.6], ['scalesnail', 0.5], ['chromebeetle', 1.0], ['leech', 0.9], ['watermedusa', 0.9]],
     bonus: { hp: 225, dmg: 1.70, rate: 1.20, crit: 0.10, regen: 0.6, ammoFull: true }, bonusText: '初始：生命 225 · 伤害 +70% · 射速 +20% · 弹药全满' },
-  { name: '母巢外围', desc: 'BOSS 前的最后一道防线', n: 30, span: 6, budget: 20, pool: [['termite', 4], ['flea', 2], ['oil', 1.8], ['spitter', 1.8], ['rust', 1.3]],
+  { name: '母巢外围', desc: 'BOSS 前的最后一道防线', n: 30, span: 6, budget: 20, pool: [['termite', 2.8], ['flea', 1.4], ['oil', 1.3], ['spitter', 1.2], ['rust', 0.9], ['sporepod', 0.4], ['sporeling', 0.5], ['rustspike', 0.5], ['scrapheap', 0.5], ['latexblob', 0.5], ['scalesnail', 0.5], ['chromebeetle', 0.9], ['leech', 0.8], ['watermedusa', 0.8], ['amalgam', 0.5]],
     bonus: { hp: 225, dmg: 1.85, rate: 1.20, crit: 0.12, regen: 0.8, ammoFull: true }, bonusText: '初始：生命 225 · 伤害 +85% · 射速 +20% · 弹药全满' },
-  { name: '母巢决战', desc: '最终 BOSS：百年老垢 · 污垢母巢', n: 30, span: 6, budget: 19, boss: true, pool: [['termite', 4], ['flea', 2], ['oil', 1.8], ['spitter', 1.8], ['rust', 1.3]],
+  { name: '母巢决战', desc: '最终 BOSS：百年老垢 · 污垢母巢', n: 30, span: 6, budget: 19, boss: true, pool: [['termite', 2.8], ['flea', 1.4], ['oil', 1.3], ['spitter', 1.2], ['rust', 0.9], ['sporepod', 0.4], ['sporeling', 0.5], ['rustspike', 0.5], ['scrapheap', 0.5], ['latexblob', 0.5], ['scalesnail', 0.5], ['chromebeetle', 0.9], ['leech', 0.8], ['watermedusa', 0.8], ['amalgam', 0.45]],
     bonus: { hp: 250, dmg: 2.00, rate: 1.25, crit: 0.15, regen: 1.0, ammoFull: true }, bonusText: '初始：生命 250 · 伤害 +100% · 射速 +25% · 弹药全满' }
 ];
 /* ===== 第一季波次生成器（每关 30 波，逐波加压，每 5 波一次虫潮总攻） ===== */
 function mulberry32(a0) { return function () { a0 |= 0; a0 = a0 + 0x6D2B79F5 | 0; let t = Math.imul(a0 ^ a0 >>> 15, 1 | a0); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const ENEMY_PTS = { termite: 1, flea: 1.5, oil: 5, spitter: 3.5, rust: 14,
-  dustmite: 0.5, soldier: 3, sporepod: 2, hyphae: 2, sporeling: 3.5, asphalt: 3, woodborer: 4, moldspread: 4, rustspike: 5, glueclot: 3, oilmoth: 3, tarball: 6, broodlarva: 8, groutworm: 4, staticball: 4 };
+  dustmite: 0.5, soldier: 3, sporepod: 2, hyphae: 2, sporeling: 3.5, asphalt: 3, woodborer: 4, moldspread: 4, rustspike: 5, glueclot: 3, oilmoth: 3, tarball: 6, broodlarva: 8, groutworm: 4, staticball: 4,
+  scrapheap: 12, screwling: 0.5, latexblob: 6, scalesnail: 12, chromebeetle: 7, leech: 4, watermedusa: 3.5, amalgam: 20 };
 const WAVE_NAMES = { termite: '白蚁潮', flea: '跳蚤风暴', oil: '油污来袭', spitter: '霉菌孢子', rust: '锈蚀重装', mixed: '全面入侵', swarm: '虫潮总攻',
-  dustmite: '灰尘螨群', soldier: '兵蚁冲锋', sporepod: '孢子自爆', hyphae: '菌丝蔓延', sporeling: '孢子齐射', asphalt: '沥青渗流', woodborer: '蛀木啃噬', moldspread: '霉斑扩散', rustspike: '锈钉突刺', glueclot: '凝块黏滞', oilmoth: '油膜飞弹', tarball: '焦油分裂', broodlarva: '幼虫孵化', groutworm: '美缝铺带', staticball: '静电连锁' };
+  dustmite: '灰尘螨群', soldier: '兵蚁冲锋', sporepod: '孢子自爆', hyphae: '菌丝蔓延', sporeling: '孢子齐射', asphalt: '沥青渗流', woodborer: '蛀木啃噬', moldspread: '霉斑扩散', rustspike: '锈钉突刺', glueclot: '凝块黏滞', oilmoth: '油膜飞弹', tarball: '焦油分裂', broodlarva: '幼虫孵化', groutworm: '美缝铺带', staticball: '静电连锁',
+  scrapheap: '废铁崩解', screwling: '螺丝钉雨', latexblob: '乳胶分裂', scalesnail: '水垢重甲', chromebeetle: '镀层推进', leech: '水蛭吸附', watermedusa: '水渍渗透', amalgam: '复合污渍' };
 function buildStageWaves(si) {
   const st = STAGES[si];
   const rng = mulberry32(97531 + si * 131);
@@ -754,8 +765,13 @@ function applySlow(e, mult, t) {
   e.slowMult = Math.min(e.slowMult, eff);
   e.slowT = Math.max(e.slowT, t);
 }
+let dmgKind = null;                                   // 当前伤害来源（chrome / bomb / latex / …），供护盾判定
 function hurtEnemy(e, amount, crit, kb, fromX, fromY, silent) {
   if (!e.alive) return;
+  if (e.shield) {                                     // 镀层甲虫护盾：镀铬命中即破、润滑弹/爆炸桶范围破盾；其他武器只打 30%
+    if (dmgKind === 'chrome' || dmgKind === 'bomb') { e.shield = 0; e.shieldBreakT = 0.5; addFloater(e.x, e.y - e.r - 18, '破盾', '#9fe8ff', 14, false); }
+    else amount *= 0.3;
+  }
   if (window.__dmgStat && player) { const k = WEAPONS[player.weapon].kind; window.__dmgStat[k] = (window.__dmgStat[k] || 0) + amount; }
   if (e.dissolveT > 0) amount *= 1.25;
   e.hp -= amount; e.hitFlash = 0.1;
@@ -777,7 +793,13 @@ function killEnemy(e) {
   dropXp(e.x, e.y, e.def.xp);
   if (e.type === 'oil' && !suppressSplit) { for (let i = 0; i < 2; i++) { const a = rand(TAU); spawnEnemy('oillet', e.x + Math.cos(a) * r * 0.6, e.y + Math.sin(a) * r * 0.6, true); } }
   if (e.type === 'tarball' && !suppressSplit) { for (let i = 0; i < 3; i++) { const a = rand(TAU); spawnEnemy('oillet', e.x + Math.cos(a) * r * 0.6, e.y + Math.sin(a) * r * 0.6, true); } }
-  if (e.type === 'hyphae') zones.push({ x: e.x, y: e.y, r: 60, t: 5, max: 5, slowPlayer: true });
+  if (e.type === 'hyphae') pushZone({ x: e.x, y: e.y, r: 60, t: 5, max: 5, slowPlayer: true });
+  if (e.type === 'scrapheap' && !suppressSplit) { for (let i = 0; i < 4; i++) { const a = rand(TAU); spawnEnemy('screwling', e.x + Math.cos(a) * r * 0.6, e.y + Math.sin(a) * r * 0.6, true); } }
+  if (e.type === 'latexblob' && !suppressSplit) {                      // 二级分裂：2 → 2 → 2
+    const gen = (e.gen || 0) + 1;
+    if (gen <= 2) for (let i = 0; i < 2; i++) { const a = rand(TAU), o = spawnEnemy('latexblob', e.x + Math.cos(a) * r * 0.6, e.y + Math.sin(a) * r * 0.6, true); if (o) { const k = gen === 1 ? 0.55 : 0.3; o.gen = gen; o.r = e.r * k; o.hp = o.maxHp = o.maxHp * k; o.dmg = o.dmg * k; } }
+  }
+  if (e.type === 'amalgam' && e.traits && e.traits.indexOf('split') >= 0 && !suppressSplit) { for (let i = 0; i < 2; i++) { const a = rand(TAU); spawnEnemy('oil', e.x + Math.cos(a) * r * 0.6, e.y + Math.sin(a) * r * 0.6, true); } }
   if (e.type === 'staticball') {                     // 死亡连锁放电（不计入武器伤害统计）
     boomFx(e.x, e.y, 150, '#9fd0ff');
     const ds = window.__dmgStat; window.__dmgStat = null;
@@ -844,7 +866,7 @@ function explodeBarrel(b) {
   for (const e of enemies) {
     if (!e.alive) continue;
     const d = Math.hypot(e.x - b.x, e.y - b.y);
-    if (d < R + e.r) hurtEnemy(e, dmg * clamp(1.1 - d / (R * 1.5), 0.3, 1), false, 380, b.x, b.y);
+    if (d < R + e.r) { dmgKind = 'bomb'; hurtEnemy(e, dmg * clamp(1.1 - d / (R * 1.5), 0.3, 1), false, 380, b.x, b.y); dmgKind = null; }
   }
   const pd = Math.hypot(player.x - b.x, player.y - b.y);
   if (pd < R + player.r) hurtPlayer(30 * clamp(1.1 - pd / (R * 1.5), 0.3, 1), b.x, b.y, 300);
@@ -860,13 +882,13 @@ function boom(x, y, R, dmg, crit) {
     const d = Math.hypot(e.x - x, e.y - y);
     if (d < R + e.r) {
       const f = clamp(1.15 - d / (R * 1.4), 0.35, 1);
-      hurtEnemy(e, dmg * f, crit, 420, x, y);
+      dmgKind = 'bomb'; hurtEnemy(e, dmg * f, crit, 420, x, y); dmgKind = null;
       if (e.alive) applySlow(e, 0.32, 2.8);
     }
   }
   for (const br of barrels) if (br.alive && Math.hypot(br.x - x, br.y - y) < R * 0.9) br.chain = 0.06 + rand(0, 0.06);
   for (const c of crates) if (c.alive && Math.hypot(c.x - x, c.y - y) < R * 0.8) damageCrate(c, 70);
-  zones.push({ x, y, r: R * 0.62, t: 2.8, max: 2.8 });
+  pushZone({ x, y, r: R * 0.62, t: 2.8, max: 2.8 });
   splat(x, y, R * 0.42, 'rgba(255,170,50,0.45)', 0.4);
   boomFx(x, y, R, '#ffb347');
   shake(10); Sfx.explode();
@@ -891,6 +913,8 @@ function spawnEnemy(type, x, y, quiet) {
     atkCd: rand(0, 0.3), fireT: rand(0.8, 1.8), seed: rand(1000), hopT: rand(0.4, 1.0), hopT2: 0, shootAnim: 0,
     state: 'chase', atkT: 2.2, atkIdx: 0, attack: '', stateT: 0, tx: 0, ty: 0, cvx: 0, cvy: 0, enraged: false
   };
+  if (type === 'chromebeetle') e.shield = 1;
+  if (type === 'amalgam') { const pool = ['shield', 'fuse', 'split', 'aura'], tr = []; while (tr.length < 2) { const x = pool[Math.floor(Math.random() * pool.length)]; if (tr.indexOf(x) < 0) tr.push(x); } e.traits = tr; if (tr.indexOf('shield') >= 0) e.shield = 1; }
   if (type === 'rust') {
     e.verts = []; const n = 9;
     for (let i = 0; i < n; i++) e.verts.push({ a: i / n * TAU + rand(-0.12, 0.12), f: rand(0.82, 1.12) });
@@ -1079,7 +1103,7 @@ function sprayTick() {
     const a = Math.atan2(dy, dx);
     if (Math.abs(angDiff(p.aim, a)) > half + Math.atan2(e.r, d)) continue;
     const crit = Math.random() < p.crit;
-    hurtEnemy(e, w.dmg * p.dmgMult * p.sprayMult * (crit ? 2 : 1), crit, 8, p.x, p.y, !crit);
+    dmgKind = w.kind; hurtEnemy(e, w.dmg * p.dmgMult * p.sprayMult * (crit ? 2 : 1), crit, 8, p.x, p.y, !crit); dmgKind = null;
     if (e.alive) e.dissolveT = 1.8;
   }
   for (let i = 0; i < 4; i++) {
@@ -1394,7 +1418,8 @@ function separateEnemies() {
     }
   }
 }
-const NEW_TYPES = { dustmite: 1, soldier: 1, sporepod: 1, hyphae: 1, sporeling: 1, asphalt: 1, woodborer: 1, moldspread: 1, rustspike: 1, glueclot: 1, oilmoth: 1, tarball: 1, broodlarva: 1, groutworm: 1, staticball: 1 };
+const NEW_TYPES = { dustmite: 1, soldier: 1, sporepod: 1, hyphae: 1, sporeling: 1, asphalt: 1, woodborer: 1, moldspread: 1, rustspike: 1, glueclot: 1, oilmoth: 1, tarball: 1, broodlarva: 1, groutworm: 1, staticball: 1,
+  scrapheap: 1, screwling: 1, latexblob: 1, scalesnail: 1, chromebeetle: 1, leech: 1, watermedusa: 1, amalgam: 1 };
 function updateNewAI(e, dt, ux, uy, d, sp) {      // 第一批新怪 AI（机制全部复用现有系统）
   const p = player;
   switch (e.type) {
@@ -1438,13 +1463,18 @@ function updateNewAI(e, dt, ux, uy, d, sp) {      // 第一批新怪 AI（机制
     case 'asphalt': case 'groutworm': {           // 沿途留油膜 / 直线铺减速带
       e.vx = ux * sp; e.vy = uy * sp;
       e.zoneT = (e.zoneT || 0) - dt;
-      if (e.zoneT <= 0) { const big = e.type === 'asphalt'; e.zoneT = big ? 0.9 : 0.45; zones.push({ x: e.x, y: e.y, r: big ? 34 : 26, t: big ? 4 : 3, max: big ? 4 : 3, slowPlayer: true }); }
+      if (e.zoneT <= 0) { const big = e.type === 'asphalt'; e.zoneT = big ? 0.9 : 0.45; pushZone({ x: e.x, y: e.y, r: big ? 34 : 26, t: big ? 4 : 3, max: big ? 4 : 3, slowPlayer: true }); }
       break;
     }
     case 'woodborer': {                           // 啃掩体：目标改为最近的货架/箱子
-      let best = null, bd = 1e9;
-      for (const c of crates) { if (!c.alive) continue; const dd = dist2(e.x, e.y, c.x, c.y); if (dd < bd) { bd = dd; best = c; } }
-      for (const so of solids) { if (so.broken || so.kind === 'wall') continue; const cx = clamp(e.x, so.x, so.x + so.w), cy = clamp(e.y, so.y, so.y + so.h), dd = dist2(e.x, e.y, cx, cy); if (dd < bd) { bd = dd; best = so; } }
+      e.tgtT = (e.tgtT || 0) - dt;
+      let best = e.tgt;
+      if (!best || e.tgtT <= 0 || best.alive === false || best.broken) {
+        let bd = 1e9; best = null;
+        for (const c of crates) { if (!c.alive) continue; const dd = dist2(e.x, e.y, c.x, c.y); if (dd < bd) { bd = dd; best = c; } }
+        for (const so of solids) { if (so.broken || so.kind === 'wall') continue; const cx = clamp(e.x, so.x, so.x + so.w), cy = clamp(e.y, so.y, so.y + so.h), dd = dist2(e.x, e.y, cx, cy); if (dd < bd) { bd = dd; best = so; } }
+        e.tgt = best; e.tgtT = 0.5;
+      }
       if (best) {
         const tx = best.w !== undefined ? clamp(e.x, best.x, best.x + best.w) : best.x, ty = best.h !== undefined ? clamp(e.y, best.y, best.y + best.h) : best.y;
         const ddx = tx - e.x, ddy = ty - e.y, dl = Math.hypot(ddx, ddy) || 1;
@@ -1459,7 +1489,7 @@ function updateNewAI(e, dt, ux, uy, d, sp) {      // 第一批新怪 AI（机制
     case 'moldspread': {                          // 光环：友军回血 + 短暂加速
       e.vx = ux * sp; e.vy = uy * sp;
       e.auraT = (e.auraT || 0) - dt;
-      if (e.auraT <= 0) { e.auraT = 0.5; for (const o of enemies) { if (!o.alive || o === e) continue; if (dist2(e.x, e.y, o.x, o.y) < 170 * 170) { o.hp = Math.min(o.maxHp, o.hp + o.maxHp * 0.03); o.hasteT = 0.8; } } }
+      if (e.auraT <= 0) { e.auraT = 1.0; let n = 0; for (const o of enemies) { if (!o.alive || o === e || o.hp >= o.maxHp) continue; if (dist2(e.x, e.y, o.x, o.y) < 170 * 170) { o.hp = Math.min(o.maxHp, o.hp + o.maxHp * 0.05); o.hasteT = 1.0; if (++n >= 60) break; } } }
       break;
     }
     case 'rustspike': {                           // 近身爆发 + 击退
@@ -1496,7 +1526,27 @@ function updateNewAI(e, dt, ux, uy, d, sp) {      // 第一批新怪 AI（机制
       }
       break;
     }
-    default: e.vx = ux * sp; e.vy = uy * sp;       // hyphae / tarball / staticball：直线追击（死亡效果在 killEnemy）
+    case 'screwling': {                           // 螺丝钉：极快 + 抖动
+      const a = e.ang + Math.sin(gTime * 9 + e.seed) * 0.6;
+      e.vx = Math.cos(a) * sp; e.vy = Math.sin(a) * sp; break;
+    }
+    case 'leech': {                               // 吸附玩家并吸血回血
+      if (e.attached > 0) {
+        e.attached -= dt; e.vx = 0; e.vy = 0;
+        e.x = p.x - Math.cos(e.ang) * (e.r + p.r) * 0.6; e.y = p.y - Math.sin(e.ang) * (e.r + p.r) * 0.6;
+        e.hp = Math.min(e.maxHp, e.hp + e.dmg * 0.6 * dt);
+      } else { e.vx = ux * sp; e.vy = uy * sp; if (d < e.r + p.r + 6) e.attached = 4; }
+      break;
+    }
+    case 'amalgam': {                             // 精英：随机两种特性（护盾/自爆/分裂/光环）
+      e.vx = ux * sp; e.vy = uy * sp;
+      const tr = e.traits || [];
+      if (tr.indexOf('aura') >= 0) { e.auraT = (e.auraT || 0) - dt; if (e.auraT <= 0) { e.auraT = 1.0; let n = 0; for (const o of enemies) { if (!o.alive || o === e || o.hp >= o.maxHp) continue; if (dist2(e.x, e.y, o.x, o.y) < 170 * 170) { o.hp = Math.min(o.maxHp, o.hp + o.maxHp * 0.05); o.hasteT = 1.0; if (++n >= 60) break; } } } }
+      if (tr.indexOf('fuse') >= 0 && !(e.fuse > 0) && d < 110) e.fuse = 0.8;
+      if (e.fuse > 0) { e.fuse -= dt; if (e.fuse <= 0) { boomFx(e.x, e.y, 150, '#c9a0ff'); if (dist2(e.x, e.y, p.x, p.y) < (150 + p.r) * (150 + p.r)) hurtPlayer(e.dmg * 1.5, e.x, e.y, 300); } }
+      break;
+    }
+    default: e.vx = ux * sp; e.vy = uy * sp;       // hyphae / tarball / staticball / scrapheap / latexblob / scalesnail / chromebeetle / watermedusa
   }
 }
 function updateEnemies(dt) {
@@ -1507,6 +1557,7 @@ function updateEnemies(dt) {
     e.hitFlash = Math.max(0, e.hitFlash - dt);
     if (e.slowT > 0) { e.slowT -= dt; if (e.slowT <= 0) e.slowMult = 1; }
     if (e.dissolveT > 0) e.dissolveT -= dt;
+    if (e.shieldBreakT > 0) e.shieldBreakT -= dt;
     if (e.atkCd > 0) e.atkCd -= dt;
     if (e.shootAnim > 0) e.shootAnim -= dt;
     const slow = e.slowT > 0 ? e.slowMult : 1;
@@ -1547,7 +1598,8 @@ function updateEnemies(dt) {
       e.x = clamp(e.x, 44 + e.r, WORLD.w - 44 - e.r); e.y = clamp(e.y, 44 + e.r, WORLD.h - 44 - e.r);
     } else {
       e.x += (e.vx + e.kx) * dt; e.y += (e.vy + e.ky) * dt;
-      const res = collideCircle(e.x, e.y, e.r); e.x = res[0]; e.y = res[1];
+      if (e.type === 'watermedusa') { e.x = clamp(e.x, 44 + e.r, WORLD.w - 44 - e.r); e.y = clamp(e.y, 44 + e.r, WORLD.h - 44 - e.r); }   // 穿墙：只受外墙约束
+      else { const res = collideCircle(e.x, e.y, e.r); e.x = res[0]; e.y = res[1]; }
     }
     const kd = Math.exp(-7 * dt); e.kx *= kd; e.ky *= kd;
     if (e.atkCd <= 0 && state === 'playing' && d < e.r + p.r + 2) {
@@ -1567,17 +1619,20 @@ function updateEBullets(dt) {
     if (!dead && state === 'playing' && dist2(b.x, b.y, player.x, player.y) < (b.r + player.r) * (b.r + player.r)) {
       hurtPlayer(b.dmg, b.x - b.vx * 0.05, b.y - b.vy * 0.05, 90); dead = true;
     }
-    if (dead && b.pool) zones.push({ x: b.x, y: b.y, r: 46, t: 4, max: 4, slowPlayer: true });
+    if (dead && b.pool) pushZone({ x: b.x, y: b.y, r: 46, t: 4, max: 4, slowPlayer: true });
     if (dead) { eBullets[i] = eBullets[eBullets.length - 1]; eBullets.pop(); }
   }
 }
+function pushZone(z) { if (zones.length >= 32) zones.shift(); zones.push(z); }      // 减速区数量上限 48（最旧的先淘汰）
 function updateZones(dt) {
   for (let i = zones.length - 1; i >= 0; i--) {
     const z = zones[i]; z.t -= dt;
     if (z.t <= 0) { zones[i] = zones[zones.length - 1]; zones.pop(); continue; }
-    for (const e of enemies) {
-      if (!e.alive) continue;
-      if (dist2(e.x, e.y, z.x, z.y) < z.r * z.r) applySlow(e, 0.5, 0.35);
+    const gx0 = clamp(Math.floor((z.x - z.r) / CELL), 0, GCOLS - 1), gx1 = clamp(Math.floor((z.x + z.r) / CELL), 0, GCOLS - 1);
+    const gy0 = clamp(Math.floor((z.y - z.r) / CELL), 0, GROWS - 1), gy1 = clamp(Math.floor((z.y + z.r) / CELL), 0, GROWS - 1);
+    for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) {         // 只遍历与该区相交的网格（原来是全量敌人 × 全量区）
+      const cell = egrid[gx + gy * GCOLS];
+      for (let k = 0; k < cell.length; k++) { const e = enemies[cell[k]]; if (!e || !e.alive) continue; if (dist2(e.x, e.y, z.x, z.y) < z.r * z.r) applySlow(e, 0.5, 0.35); }
     }
     if (z.slowPlayer && state === 'playing' && dist2(player.x, player.y, z.x, z.y) < z.r * z.r) player.slowT = Math.max(player.slowT || 0, 0.35);
   }
@@ -1627,7 +1682,7 @@ function updateBullets(dt) {
           if (dist2(b.x, b.y, e.x, e.y) < rr2 * rr2) {
             if (b.hit.indexOf(e.id) !== -1) continue;
             b.hit.push(e.id);
-            hurtEnemy(e, b.dmg, b.crit, b.knock, b.x - b.vx * 0.01, b.y - b.vy * 0.01);
+            dmgKind = b.kind; hurtEnemy(e, b.dmg, b.crit, b.knock, b.x - b.vx * 0.01, b.y - b.vy * 0.01); dmgKind = null;
             if (b.kind === 'latex') applySlow(e, 0.82, 0.45);
             addParticle({ type: 'spark', x: b.x, y: b.y, vx: -b.vx * 0.15 + rand(-60, 60), vy: -b.vy * 0.15 + rand(-60, 60), life: 0.15, max: 0.15, size: 2, color: b.kind === 'chrome' ? '#cfe9ff' : '#ffffff' });
             Sfx.hit();
@@ -2030,6 +2085,15 @@ function drawEnemy(e) {
     if (flash) { ctx.globalAlpha = 0.45; ctx.drawImage(spr.white[v], -s / 2, -s / 2, s, s); ctx.globalAlpha = 1; }
     if (e.slowT > 0) { ctx.globalAlpha = 0.3; ctx.drawImage(spr.cold[v], -s / 2, -s / 2, s, s); ctx.globalAlpha = 1; }
     if (e.dissolveT > 0) { ctx.globalAlpha = 0.75; ctx.drawImage(spr.glow[v], -s / 2, -s / 2, s, s); ctx.globalAlpha = 1; }
+    if (e.shield) {                                    // 护盾：冷色镀层反光 + 旋转弧（无描边）
+      ctx.globalAlpha = 0.2; ctx.drawImage(spr.white[v], -s / 2, -s / 2, s, s); ctx.globalAlpha = 1;
+      ctx.strokeStyle = 'rgba(170,230,255,0.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, e.r + 4, t * 2 + e.seed, t * 2 + e.seed + 1.6); ctx.stroke();
+    }
+    if (e.shieldBreakT > 0) {                          // 破盾瞬间：扩散环
+      const k = 1 - e.shieldBreakT / 0.5;
+      ctx.strokeStyle = 'rgba(190,240,255,' + (0.7 * (1 - k)).toFixed(3) + ')'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, e.r + 6 + k * 26, 0, TAU); ctx.stroke();
+    }
   } else { ctx.fillStyle = '#7a7a7a'; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); }
   ctx.restore();
   if (e.slowT > 0) { ctx.globalAlpha = 0.55; ctx.drawImage(FOG_SPR, e.x - r * 1.6, e.y + r * 0.2, r * 3.2, r * 1.5); ctx.globalAlpha = 1; }
@@ -2434,6 +2498,122 @@ function sprStaticball(g, R, o) {            // 静电尘团：绒球 + 电弧
   g.strokeStyle = 'rgba(170,210,255,0.75)'; g.lineWidth = Math.max(1.2, 0.07 * R); g.lineCap = 'round';
   for (let i = 0; i < 3; i++) { const a = ph * 1.3 + i * 2.1, r0 = R * 0.35, r1 = R * 1.15; g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a + 0.25) * (r0 + r1) * 0.5, Math.sin(a + 0.25) * (r0 + r1) * 0.5); g.lineTo(Math.cos(a + 0.05) * r1, Math.sin(a + 0.05) * r1); g.stroke(); }
 }
+function sprScrapheap(g, R, o) {              // 废铁聚合体：层叠废铁板 + 螺栓 + 锈蚀
+  const ph = o.phase * TAU;
+  g.fillStyle = 'rgba(8,7,10,0.55)'; g.beginPath(); g.ellipse(0, R * 0.45, R * 1.2, R * 0.6, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 7; i++) {
+    const a = i * 0.9 + o.variant, cx = Math.cos(a) * R * 0.45, cy = Math.sin(a) * R * 0.4, w = R * (0.5 + (i % 3) * 0.14), h = R * (0.32 + (i % 2) * 0.12);
+    g.save(); g.translate(cx, cy); g.rotate(a + Math.sin(ph + i) * 0.05);
+    g.fillStyle = i % 2 ? '#3a3d42' : '#4a3a2c'; g.fillRect(-w / 2, -h / 2, w, h);
+    const gr = g.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+    gr.addColorStop(0, 'rgba(150,158,168,0.45)'); gr.addColorStop(0.5, 'rgba(60,62,66,0)'); gr.addColorStop(1, 'rgba(16,18,20,0.8)');
+    g.fillStyle = gr; g.fillRect(-w / 2, -h / 2, w, h);
+    g.fillStyle = 'rgba(20,18,16,0.8)'; g.beginPath(); g.arc(-w * 0.3, -h * 0.2, R * 0.045, 0, TAU); g.arc(w * 0.3, h * 0.2, R * 0.045, 0, TAU); g.fill();
+    g.restore();
+  }
+  g.fillStyle = '#2c2e33'; g.beginPath(); g.arc(0, 0, R * 0.55, 0, TAU); g.fill();
+  const cg = g.createRadialGradient(-0.15 * R, -0.2 * R, R * 0.05, 0, 0, R * 0.6);
+  cg.addColorStop(0, 'rgba(130,138,148,0.6)'); cg.addColorStop(1, 'rgba(16,18,20,0.9)');
+  g.fillStyle = cg; g.beginPath(); g.arc(0, 0, R * 0.55, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(255,90,42,0.5)'; g.lineWidth = Math.max(1.4, 0.06 * R); g.lineCap = 'round';
+  for (const cr of [[-0.3, -0.2, 0.1, 0.2], [0.15, -0.25, 0.4, 0.1]]) { g.beginPath(); g.moveTo(cr[0] * R, cr[1] * R); g.lineTo(cr[2] * R, cr[3] * R); g.stroke(); }
+}
+function sprScrewling(g, R, o) {              // 螺丝钉：六角头 + 螺纹杆（极小、极快）
+  const ph = o.phase * TAU, w = Math.sin(ph) * 0.12;
+  g.strokeStyle = 'rgba(70,74,80,0.9)'; g.lineWidth = Math.max(1.4, 0.2 * R); g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-R * 0.9, w * R); g.lineTo(R * 0.5, -w * R); g.stroke();
+  g.strokeStyle = 'rgba(150,156,166,0.5)'; g.lineWidth = Math.max(1, 0.1 * R);
+  for (let i = 0; i < 4; i++) { const x = (-0.75 + i * 0.3) * R; g.beginPath(); g.moveTo(x, -0.22 * R + w * R * 0.5); g.lineTo(x + 0.12 * R, 0.22 * R + w * R * 0.5); g.stroke(); }
+  g.fillStyle = '#4a4f58'; g.beginPath();
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; g.lineTo(0.75 * R + Math.cos(a) * R * 0.42, Math.sin(a) * R * 0.42); }
+  g.closePath(); g.fill();
+  const gr = g.createRadialGradient(0.65 * R, -0.1 * R, R * 0.05, 0.75 * R, 0, R * 0.45);
+  gr.addColorStop(0, 'rgba(170,178,190,0.7)'); gr.addColorStop(1, 'rgba(20,22,26,0.9)');
+  g.fillStyle = gr; g.fill();
+}
+function sprLatexblob(g, R, o) {              // 白乳胶团：乳白胶团 + 滴挂 + 柔光
+  const ph = o.phase * TAU, n = 12, pts = [];
+  for (let i = 0; i <= n; i++) { const a = i / n * TAU, rr = R * (1 + Math.sin(a * 2 + ph * 0.5 + o.variant) * 0.12 + Math.sin(a * 4 - ph * 0.3) * 0.06); pts.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+  g.fillStyle = 'rgba(20,18,14,0.45)'; g.beginPath(); g.ellipse(0, R * 0.5, R * 1.15, R * 0.5, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 4; i++) { const a = 0.6 + i * 1.4 + o.variant, pp = (o.phase + i * 0.25) % 1; g.fillStyle = 'rgba(190,186,170,0.9)'; g.beginPath(); g.ellipse(Math.cos(a) * R * 0.85, Math.sin(a) * R * 0.85 + pp * R * 0.25, R * 0.13, R * (0.2 + pp * 0.1), a, 0, TAU); g.fill(); }
+  const path = () => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i <= n; i++) g.lineTo(pts[i][0], pts[i][1]); g.closePath(); };
+  path(); g.fillStyle = '#b8b3a2'; g.fill();
+  g.save(); path(); g.clip();
+  const gr = g.createRadialGradient(-0.25 * R, -0.3 * R, R * 0.1, 0, 0, R * 1.25);
+  gr.addColorStop(0, 'rgba(232,228,212,0.85)'); gr.addColorStop(0.55, 'rgba(184,179,162,0)'); gr.addColorStop(1, 'rgba(70,66,56,0.85)');
+  g.fillStyle = gr; g.fillRect(-2 * R, -2 * R, 4 * R, 4 * R);
+  g.restore();
+  path(); g.strokeStyle = 'rgba(0,0,0,0.3)'; g.lineWidth = 1; g.stroke();
+}
+function sprScalesnail(g, R, o) {             // 水垢蜗牛：螺旋壳 + 水垢鳞片（重甲）
+  const ph = o.phase * TAU;
+  g.fillStyle = 'rgba(10,10,8,0.5)'; g.beginPath(); g.ellipse(0, R * 0.45, R * 1.2, R * 0.55, 0, 0, TAU); g.fill();
+  g.fillStyle = '#3c3a32'; g.beginPath(); g.ellipse(0.55 * R, 0.1 * R, R * 0.7, R * 0.34, 0, 0, TAU); g.fill();     // 腹足
+  g.fillStyle = '#4a463c'; g.beginPath(); g.arc(-0.15 * R, -0.05 * R, R * 0.78, 0, TAU); g.fill();               // 壳
+  const gr = g.createRadialGradient(-0.3 * R, -0.35 * R, R * 0.1, -0.15 * R, -0.05 * R, R * 0.85);
+  gr.addColorStop(0, 'rgba(176,170,150,0.6)'); gr.addColorStop(0.6, 'rgba(74,70,60,0)'); gr.addColorStop(1, 'rgba(22,20,16,0.9)');
+  g.fillStyle = gr; g.beginPath(); g.arc(-0.15 * R, -0.05 * R, R * 0.78, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(24,22,18,0.6)'; g.lineWidth = Math.max(1.4, 0.07 * R);
+  for (let i = 1; i <= 4; i++) { g.beginPath(); g.arc(-0.15 * R, -0.05 * R, R * 0.78 * i / 4.4, ph * 0.2 + i, ph * 0.2 + i + 4.6); g.stroke(); }   // 螺旋纹
+  g.fillStyle = 'rgba(196,190,168,0.35)'; for (let i = 0; i < 6; i++) { const a = i * 1.05 + 0.4; g.beginPath(); g.arc(-0.15 * R + Math.cos(a) * R * 0.5, -0.05 * R + Math.sin(a) * R * 0.5, R * 0.1, 0, TAU); g.fill(); }   // 水垢斑
+  g.strokeStyle = 'rgba(40,38,32,0.9)'; g.lineWidth = Math.max(1.4, 0.1 * R); g.lineCap = 'round';
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(1.1 * R, s * 0.12 * R); g.lineTo(1.45 * R, s * 0.32 * R); g.stroke(); }
+}
+function sprChromebeetle(g, R, o) {           // 镀层甲虫：镀铬鞘翅（强高光带）+ 护盾反光
+  const ph = o.phase * TAU;
+  g.strokeStyle = 'rgba(30,36,44,0.9)'; g.lineWidth = Math.max(1.6, 0.13 * R); g.lineCap = 'round';
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const lx = (0.3 - i * 0.42) * R, sw = Math.sin(ph + i * 2 + s) * 0.14 * R; g.beginPath(); g.moveTo(lx, s * 0.5 * R); g.lineTo(lx + sw, s * 1.0 * R); g.stroke(); }
+  g.fillStyle = '#3d4752'; g.beginPath(); g.ellipse(-0.1 * R, 0, R * 1.0, R * 0.72, 0, 0, TAU); g.fill();
+  g.save(); g.clip();
+  const gr = g.createLinearGradient(-R, -R * 0.7, R, R * 0.7);
+  gr.addColorStop(0, 'rgba(210,222,236,0.85)'); gr.addColorStop(0.35, 'rgba(96,110,128,0.4)'); gr.addColorStop(0.6, 'rgba(40,48,58,0.2)'); gr.addColorStop(1, 'rgba(14,18,22,0.92)');
+  g.fillStyle = gr; g.fillRect(-2 * R, -2 * R, 4 * R, 4 * R);
+  g.fillStyle = 'rgba(240,246,252,0.5)'; g.beginPath(); g.ellipse(-0.2 * R, -0.32 * R, R * 0.55, R * 0.1, -0.25, 0, TAU); g.fill();   // 镀层高光带
+  g.strokeStyle = 'rgba(16,20,26,0.55)'; g.lineWidth = Math.max(1.2, 0.06 * R); g.beginPath(); g.moveTo(-1.05 * R, 0); g.lineTo(0.7 * R, 0); g.stroke();   // 鞘翅中缝
+  g.restore();
+  g.fillStyle = '#2a323c'; g.beginPath(); g.ellipse(0.82 * R, 0, 0.3 * R, 0.36 * R, 0, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(20,26,32,0.9)'; g.lineWidth = Math.max(1.6, 0.13 * R);
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(1.05 * R, s * 0.14 * R); g.lineTo(1.5 * R, s * (0.2 + 0.1 * Math.abs(Math.sin(ph))) * R); g.stroke(); }
+}
+function sprLeech(g, R, o) {                  // 免钉胶水蛭：细长分节 + 两端吸盘
+  const ph = o.phase * TAU, n = 8;
+  for (let i = 0; i < n; i++) { const t = i / (n - 1), x = (0.95 - t * 1.9) * R, y = Math.sin(t * 4 + ph) * R * 0.22, rr = R * (0.34 + 0.14 * Math.sin(t * Math.PI));
+    g.fillStyle = '#4c5a48'; g.beginPath(); g.arc(x, y, rr, 0, TAU); g.fill();
+    const gr = g.createRadialGradient(x - rr * 0.3, y - rr * 0.35, rr * 0.1, x, y, rr);
+    gr.addColorStop(0, 'rgba(150,168,140,0.55)'); gr.addColorStop(1, 'rgba(22,28,20,0.88)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, TAU); g.fill(); }
+  g.fillStyle = 'rgba(18,24,16,0.9)'; g.beginPath(); g.arc(1.0 * R, Math.sin(ph) * R * 0.1, R * 0.2, 0, TAU); g.fill();   // 吸盘
+  g.fillStyle = 'rgba(120,140,110,0.5)'; g.beginPath(); g.arc(1.0 * R, Math.sin(ph) * R * 0.1 - R * 0.05, R * 0.09, 0, TAU); g.fill();
+}
+function sprWatermedusa(g, R, o) {            // 水渍水母：半透明伞盖 + 拖曳触须
+  const ph = o.phase * TAU;
+  g.strokeStyle = 'rgba(110,150,170,0.45)'; g.lineWidth = Math.max(1.2, 0.07 * R); g.lineCap = 'round';
+  for (let i = 0; i < 6; i++) { const x0 = (-0.6 + i * 0.24) * R; g.beginPath(); g.moveTo(x0, R * 0.1); g.quadraticCurveTo(x0 + Math.sin(ph + i) * R * 0.2, R * 0.6, x0 + Math.sin(ph * 1.3 + i) * R * 0.25, R * 1.1); g.stroke(); }
+  g.fillStyle = 'rgba(70,100,116,0.75)'; g.beginPath(); g.ellipse(0, -0.1 * R, R * 0.95, R * 0.72, 0, Math.PI, 0); g.closePath(); g.fill();
+  const gr = g.createRadialGradient(-0.25 * R, -0.4 * R, R * 0.08, 0, -0.1 * R, R * 1.0);
+  gr.addColorStop(0, 'rgba(190,220,232,0.7)'); gr.addColorStop(0.6, 'rgba(70,100,116,0.2)'); gr.addColorStop(1, 'rgba(24,34,40,0.8)');
+  g.fillStyle = gr; g.beginPath(); g.ellipse(0, -0.1 * R, R * 0.95, R * 0.72, 0, Math.PI, 0); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(210,236,244,0.3)'; g.beginPath(); g.ellipse(-0.3 * R, -0.45 * R, R * 0.3, R * 0.12, -0.3, 0, TAU); g.fill();
+}
+function sprAmalgam(g, R, o) {                // 复合污渍体（精英）：焦油 + 锈斑 + 霉斑混合 + 裂纹
+  const ph = o.phase * TAU, n = 16, pts = [];
+  for (let i = 0; i <= n; i++) { const a = i / n * TAU, rr = R * (1 + Math.sin(a * 3 + ph * 0.4 + o.variant) * 0.10 + Math.sin(a * 5 - ph * 0.3) * 0.06); pts.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+  g.fillStyle = 'rgba(8,7,10,0.6)'; g.beginPath(); g.ellipse(0, R * 0.5, R * 1.2, R * 0.55, 0, 0, TAU); g.fill();
+  const path = () => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i <= n; i++) g.lineTo(pts[i][0], pts[i][1]); g.closePath(); };
+  path(); g.fillStyle = '#231c28'; g.fill();
+  g.save(); path(); g.clip();
+  const gr = g.createRadialGradient(-0.3 * R, -0.35 * R, R * 0.1, 0, 0, R * 1.2);
+  gr.addColorStop(0, 'rgba(88,76,100,0.8)'); gr.addColorStop(0.55, 'rgba(35,28,40,0)'); gr.addColorStop(1, 'rgba(12,10,14,0.92)');
+  g.fillStyle = gr; g.fillRect(-2 * R, -2 * R, 4 * R, 4 * R);
+  for (let i = 0; i < 5; i++) { const a = i * 1.2566 + o.variant, rr = R * 0.5; g.fillStyle = i % 2 ? 'rgba(110,63,31,0.55)' : 'rgba(70,84,63,0.5)'; g.beginPath(); g.arc(Math.cos(a) * rr, Math.sin(a) * rr, R * 0.3, 0, TAU); g.fill(); }   // 锈斑 / 霉斑
+  g.strokeStyle = 'rgba(255,179,71,0.55)'; g.lineWidth = Math.max(1.4, 0.05 * R);
+  for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.5, r0 = R * 0.3, r1 = R * 0.85; g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a + 0.2) * (r0 + r1) * 0.5, Math.sin(a + 0.2) * (r0 + r1) * 0.5); g.lineTo(Math.cos(a + 0.05) * r1, Math.sin(a + 0.05) * r1); g.stroke(); }
+  g.restore();
+  path(); g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 1.5; g.stroke();
+  const cg = g.createRadialGradient(0, 0, R * 0.04, 0, 0, R * 0.4);
+  cg.addColorStop(0, 'rgba(255,214,160,' + (0.75 + 0.2 * Math.sin(ph * 2)).toFixed(2) + ')'); cg.addColorStop(1, 'rgba(255,122,60,0)');
+  g.fillStyle = cg; g.beginPath(); g.arc(0, 0, R * 0.4, 0, TAU); g.fill();
+}
 function bakeType(type, fn, o) {
   const R = ENEMY[type].r, size = sprSizeFor(R), k = sprScaleFor(R);
   const out = { frames: [], white: [], cold: [], glow: [], size, fps: o.fps, nVar: o.variants };
@@ -2472,6 +2652,14 @@ function bakeAllSprites() {
   SPR.broodlarva = bakeType('broodlarva', sprBroodlarva, { variants: 2, frames: 6, fps: 6 });
   SPR.groutworm = bakeType('groutworm', sprGroutworm, { variants: 3, frames: 8, fps: 10 });
   SPR.staticball = bakeType('staticball', sprStaticball, { variants: 3, frames: 6, fps: 10 });
+  SPR.scrapheap = bakeType('scrapheap', sprScrapheap, { variants: 2, frames: 6, fps: 6 });
+  SPR.screwling = bakeType('screwling', sprScrewling, { variants: 3, frames: 6, fps: 16 });
+  SPR.latexblob = bakeType('latexblob', sprLatexblob, { variants: 3, frames: 6, fps: 6 });
+  SPR.scalesnail = bakeType('scalesnail', sprScalesnail, { variants: 2, frames: 6, fps: 4 });
+  SPR.chromebeetle = bakeType('chromebeetle', sprChromebeetle, { variants: 3, frames: 6, fps: 8 });
+  SPR.leech = bakeType('leech', sprLeech, { variants: 3, frames: 6, fps: 10 });
+  SPR.watermedusa = bakeType('watermedusa', sprWatermedusa, { variants: 3, frames: 6, fps: 6 });
+  SPR.amalgam = bakeType('amalgam', sprAmalgam, { variants: 2, frames: 6, fps: 5 });
   const s = 64, cv = mkCv(s, 1), g = cv.getContext('2d'), gr = g.createRadialGradient(s / 2, s / 2, 2, s / 2, s / 2, s / 2);
   gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.fillRect(0, 0, s, s); SHADOW_SPR = cv;
