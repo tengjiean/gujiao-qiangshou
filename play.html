@@ -1674,12 +1674,7 @@ function drawSolids() {
     }
     if (s.kind !== 'pillar') { ctx.drawImage(SHADOW_SPR, s.x - 8, s.y - 6, s.w + 18, s.h + 20); ctx.drawImage(shelfSprite(s.w, s.h), s.x, s.y, s.w, s.h); continue; }   // 货架：柔边投影 + 预烘焙精灵
     ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(s.x + 5, s.y + 8, s.w, s.h);
-    if (s.kind === 'pillar') {
-      ctx.fillStyle = '#343c49'; ctx.fillRect(s.x, s.y, s.w, s.h);
-      ctx.fillStyle = '#c9952c'; ctx.fillRect(s.x, s.y, s.w, 7); ctx.fillRect(s.x, s.y + s.h - 7, s.w, 7);
-      ctx.strokeStyle = '#1a1f26'; ctx.lineWidth = 2; ctx.strokeRect(s.x, s.y, s.w, s.h);
-      continue;
-    }
+    if (s.kind === 'pillar') { ctx.drawImage(SHADOW_SPR, s.x - 8, s.y - 6, s.w + 18, s.h + 20); ctx.drawImage(pillarSprite(s.w, s.h), s.x, s.y, s.w, s.h); continue; }   // 立柱：预烘焙精灵（警示条已压暗）
     ctx.fillStyle = '#2a323d'; ctx.fillRect(s.x, s.y, s.w, s.h);
     ctx.fillStyle = '#39434f'; ctx.fillRect(s.x, s.y, s.w, 10);
     ctx.fillStyle = '#151a20';
@@ -1697,10 +1692,11 @@ function sprCrate(g, H, o) {                  // 瓦楞纸箱：暖灰褐 + 顶�
   for (let i = -5; i <= 5; i++) { g.fillStyle = i % 2 ? 'rgba(42,32,24,0.16)' : 'rgba(214,196,160,0.08)'; g.fillRect(i * H * 0.18 - 1, -H, 2, H * 2); }   // 瓦楞竖纹
   g.fillStyle = 'rgba(196,178,140,0.34)'; g.fillRect(-H * 0.16, -H, H * 0.32, H * 2);  // 半透明封箱胶带
   g.fillStyle = 'rgba(232,220,190,0.22)'; g.fillRect(-H * 0.16, -H, 2, H * 2);
-  g.fillStyle = 'rgba(34,26,18,0.85)';                                                 // 深色压印标识
-  if (g.roundRect) g.roundRect(-H * 0.62, H * 0.28, H * 0.72, H * 0.30, 3); else g.rect(-H * 0.62, H * 0.28, H * 0.72, H * 0.30);
-  g.fill();
-  g.fillStyle = m; g.fillRect(H * 0.22, H * 0.28, H * 0.42, H * 0.30);                 // 小面积品牌色块
+  g.fillStyle = m; g.fillRect(-H * 0.74, -H * 0.74, H * 0.46, H * 0.26);               // 小面积品牌色块（保留，移到顶面左上）
+  g.font = '700 10px "Microsoft YaHei", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(226,210,176,0.20)'; g.fillText(o.label || '', 1, H * 0.52 + 1);  // 压印高光边
+  g.fillStyle = '#2a2018'; g.fillText(o.label || '', 0, H * 0.52);                     // 深色压印产品名（低对比，无白字）
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   g.fillStyle = 'rgba(226,210,176,0.42)';                                              // 箱角磨损高光
   g.fillRect(-H, -H, 5, 2); g.fillRect(-H, -H, 2, 5); g.fillRect(H - 5, -H, 5, 2);
   if (o.damaged) {                                                                     // 破损：露出内衬 + 产品罐剪影（低饱和）
@@ -1714,13 +1710,33 @@ function sprCrate(g, H, o) {                  // 瓦楞纸箱：暖灰褐 + 顶�
 function bakeCrates() {
   const H = 25, size = H * 2 + 12, k = 2, out = { frames: [], white: [], size, nVar: 6 };
   for (let v = 0; v < 6; v++) {
-    const mk = (damaged) => { const cv = mkCv(size, k), g = cv.getContext('2d'); g.scale(k, k); g.translate(size / 2, size / 2); sprCrate(g, H, { kind: v, damaged }); return cv; };
+    const mk = (damaged) => { const cv = mkCv(size, k), g = cv.getContext('2d'); g.scale(k, k); g.translate(size / 2, size / 2); sprCrate(g, H, { kind: v, damaged, label: CRATE_KINDS[v].label }); return cv; };
     const a = mk(false), b = mk(true);
     out.frames.push([a, b]);
     const w = mkCv(size, k), wg = w.getContext('2d'); wg.drawImage(a, 0, 0); wg.globalCompositeOperation = 'source-in'; wg.fillStyle = '#fff'; wg.fillRect(0, 0, w.width, w.height);
     out.white.push(w);
   }
   return out;
+}
+function sprPillar(g, w, h) {                  // 立柱：金属柱体 + 降饱和降亮度的斜向警示条（无描边、无白字）
+  g.fillStyle = '#2c323a'; g.fillRect(0, 0, w, h);
+  const gr = g.createLinearGradient(0, 0, w, 0);
+  gr.addColorStop(0, 'rgba(120,130,142,0.35)'); gr.addColorStop(0.45, 'rgba(60,68,78,0.1)'); gr.addColorStop(1, 'rgba(18,20,24,0.55)');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip();
+  for (let x = -h; x < w + h; x += 22) {
+    g.fillStyle = 'rgba(107,90,44,0.85)'; g.beginPath(); g.moveTo(x, h); g.lineTo(x + 11, h); g.lineTo(x + 11 + h, 0); g.lineTo(x + h, 0); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(15,17,20,0.35)'; g.beginPath(); g.moveTo(x + 11, h); g.lineTo(x + 22, h); g.lineTo(x + 22 + h, 0); g.lineTo(x + 11 + h, 0); g.closePath(); g.fill();
+  }
+  g.restore();
+  g.fillStyle = 'rgba(190,200,212,0.28)'; g.fillRect(0, 0, w, 1); g.fillRect(0, 0, 1, h);
+  g.fillStyle = 'rgba(10,12,15,0.5)'; g.fillRect(0, h - 2, w, 2); g.fillRect(w - 2, 0, 2, h);
+}
+const PILLAR_CACHE = {};
+function pillarSprite(w, h) {
+  const key = w + 'x' + h;
+  if (!PILLAR_CACHE[key]) { const k = 1.25, cv = document.createElement('canvas'); cv.width = Math.ceil(w * k); cv.height = Math.ceil(h * k); const g = cv.getContext('2d'); g.scale(k, k); sprPillar(g, w, h); PILLAR_CACHE[key] = cv; }
+  return PILLAR_CACHE[key];
 }
 function sprShelf(g, w, h) {                   // 金属货架：立柱 + 层板 + 货物暗影剪影（不画字）
   g.fillStyle = '#15181c'; g.fillRect(0, 0, w, h);
