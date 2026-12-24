@@ -162,6 +162,11 @@
   .fine{font-size:11px;color:#6f8296;text-align:center;margin-top:4px}
   .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
   @media (max-width:700px){ .stage-grid{grid-template-columns:1fr} }
+.cards .card{animation:cardIn .3s cubic-bezier(.2,.9,.25,1.15) both}
+.cards .card:nth-child(1){animation-delay:.02s}.cards .card:nth-child(2){animation-delay:.09s}.cards .card:nth-child(3){animation-delay:.16s}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px) rotateX(38deg) scale(.93)}to{opacity:1;transform:none}}
+.card.rare{box-shadow:0 0 0 1px #ffd16699,0 0 24px #ffd16655}
+.card.new{box-shadow:0 0 0 1px #7fe3ff99,0 0 24px #7fe3ff55}
 </style>
 </head>
 <body>
@@ -224,7 +229,7 @@ function rr(x, y, w, h, r) {
 let simMode = false;
 const Sfx = {
   ctx: null, master: null, sfxBus: null, musBus: null, noiseBuf: null,
-  musicOn: true, nextNote: 0, step: 0, last: {},
+  musicOn: true, nextNote: 0, step: 0, last: {}, intensity: 0, pan: 0, amb: null,
   init() {
     if (this.ctx) return;
     try {
@@ -240,10 +245,18 @@ const Sfx = {
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       this.noiseBuf = buf;
       this.nextNote = this.ctx.currentTime + 0.15; this.step = 0;
+      try {                                                  // 环境音：仓库底噪（低音量循环）
+        const amb = this.ctx.createBufferSource(); amb.buffer = buf; amb.loop = true;
+        const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 150; lp.Q.value = 0.4;
+        const ag = this.ctx.createGain(); ag.gain.value = 0.05;
+        amb.connect(lp); lp.connect(ag); ag.connect(this.master); amb.start(); this.amb = ag;
+      } catch (e) {}
     } catch (err) { this.ctx = null; }
   },
   resume() { if (this.ctx && this.ctx.state === 'suspended') { try { this.ctx.resume(); } catch (e) {} } },
   duck(t) { if (!this.ctx || !this.musBus) return; try { const n = this.ctx.currentTime; this.musBus.gain.cancelScheduledValues(n); this.musBus.gain.setValueAtTime(0.0001, n); this.musBus.gain.linearRampToValueAtTime(this.musicOn ? 0.30 : 0, n + t); } catch (e) {} },
+  setPan(x) { const half = Math.max(1, W / VIEWZ / 2); this.pan = clamp((x - (cam.x + half)) / half, -1, 1); },
+  hurtDuck() { if (!this.ctx || !this.musBus) return; try { const n = this.ctx.currentTime; this.musBus.gain.cancelScheduledValues(n); this.musBus.gain.setValueAtTime(0.15, n); this.musBus.gain.linearRampToValueAtTime(this.musicOn ? 0.30 : 0, n + 0.28); } catch (e) {} },
   toggleMusic() { this.musicOn = !this.musicOn; if (this.musBus) this.musBus.gain.value = this.musicOn ? 0.30 : 0; },
   rateOk(key, gap) { const t = performance.now(); if (t - (this.last[key] || 0) < gap) return false; this.last[key] = t; return true; },
   tone(freq, dur, type, vol, freqEnd, at, bus) {
@@ -255,7 +268,9 @@ const Sfx = {
     const g = this.ctx.createGain();
     g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(bus || this.sfxBus);
+    o.connect(g);
+    if (bus !== this.musBus && this.pan && this.ctx.createStereoPanner) { const pn = this.ctx.createStereoPanner(); pn.pan.value = this.pan; g.connect(pn); pn.connect(bus || this.sfxBus); }
+    else g.connect(bus || this.sfxBus);
     o.start(t0); o.stop(t0 + dur + 0.03);
   },
   noise(dur, vol, filter, f0, f1, at, q, bus) {
@@ -268,7 +283,9 @@ const Sfx = {
     const g = this.ctx.createGain();
     g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(bq); bq.connect(g); g.connect(bus || this.sfxBus);
+    src.connect(bq); bq.connect(g);
+    if (bus !== this.musBus && this.pan && this.ctx.createStereoPanner) { const pn = this.ctx.createStereoPanner(); pn.pan.value = this.pan; g.connect(pn); pn.connect(bus || this.sfxBus); }
+    else g.connect(bus || this.sfxBus);
     src.start(t0); src.stop(t0 + dur + 0.03);
   },
   shoot(kind) {
@@ -308,17 +325,18 @@ const Sfx = {
     }
   },
   musicStep(s, t) {
-    const B = this.musBus;
+    const B = this.musBus, I = this.intensity | 0;
     if (s % 4 === 0) this.tone(150, 0.2, 'sine', 0.5, 42, t, B);
-    if (s % 8 === 4) this.noise(0.12, 0.13, 'highpass', 1700, null, t, 0.7, B);
-    if (s % 2 === 0) this.noise(0.03, s % 4 === 2 ? 0.045 : 0.025, 'highpass', 7000, null, t, 0.6, B);
+    if (I >= 1 && s % 8 === 4) this.noise(0.12, 0.13, 'highpass', 1700, null, t, 0.7, B);
+    if (I >= 1 && s % 2 === 0) this.noise(0.03, s % 4 === 2 ? 0.045 : 0.025, 'highpass', 7000, null, t, 0.6, B);
+    if (I >= 3 && s % 8 === 6) this.noise(0.07, 0.1, 'bandpass', 2400, null, t, 1.2, B);          // 高强层：军鼓点
     const D2 = 73.42, F2 = 87.31, C2 = 65.41, Bb1 = 58.27, A1 = 55;
     const bassA = [D2, 0, D2, D2, 0, D2, 0, F2, D2, 0, D2, D2, 0, F2, 0, C2];
     const bassB = [Bb1, 0, Bb1, Bb1, 0, Bb1, 0, C2, D2, 0, D2, D2, 0, F2, 0, A1];
     const seq = (s < 16) ? bassA : bassB;
     const f = seq[s % 16];
     if (f) this.tone(f * 2, 0.13, 'sawtooth', 0.14, f * 1.9, t, B);
-    if (s % 4 === 3) { const arp = [293.66, 349.23, 440, 349.23, 293.66, 523.25, 440, 349.23]; this.tone(arp[(s >> 2) % 8] * 2, 0.09, 'square', 0.028, null, t, B); }
+    if (I >= 2 && s % 4 === 3) { const arp = [293.66, 349.23, 440, 349.23, 293.66, 523.25, 440, 349.23]; this.tone(arp[(s >> 2) % 8] * 2, 0.09, 'square', 0.028, null, t, B); }
   }
 };
 
@@ -718,7 +736,7 @@ function makePlayer() {
 /* ================= fx helpers ================= */
 function addParticle(p) {
   if (!p.max) p.max = p.life;
-  if (particles.length > 700 && p.type !== 'ring' && p.type !== 'flash') return;
+  if (particles.length > 600 && p.type !== 'ring' && p.type !== 'flash') return;
   particles.push(p);
 }
 function addFloater(x, y, text, color, size, crit, eid) {
@@ -797,9 +815,18 @@ function hurtEnemy(e, amount, crit, kb, fromX, fromY, silent) {
   }
   if (e.hp <= 0) killEnemy(e);
 }
+function shatterFx(e) {                                    // 死亡碎裂：按材质飞散碎片（用 e.seed 推导，不消耗 RNG）
+  const n = e.def.big ? 14 : 8, col = e.def.goo || '#999';
+  for (let i = 0; i < n; i++) {
+    const h1 = Math.abs(Math.sin(e.seed * 12.9898 + i * 78.233) * 43758.5453) % 1, h2 = Math.abs(Math.sin(e.seed * 4.1414 + i * 27.31) * 24634.6345) % 1;
+    const a = h1 * TAU, sp = 90 + h2 * 260;
+    addParticle({ type: 'shard', x: e.x + Math.cos(a) * e.r * 0.4, y: e.y + Math.sin(a) * e.r * 0.4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.35 + h2 * 0.35, max: 0.7, size: 3 + h1 * 4, rot: a, vr: (h2 - 0.5) * 14, color: col });
+  }
+}
 function killEnemy(e) {
   if (!e.alive) return;
   e.alive = false;
+  shatterFx(e);
   kills++; score += e.def.score;
   const r = e.r;
   splat(e.x, e.y, r * 1.15, e.def.goo, 0.4);
@@ -833,6 +860,7 @@ function killEnemy(e) {
     if (e.def.boss) slowT = 0.9;
     else if (countEnemies() === 0) slowT = 0.6;
   }
+  Sfx.setPan(e.x);
   if (e.def.boss) onBossDeath(e);
 }
 function onBossDeath(e) {
@@ -850,7 +878,7 @@ function onBossDeath(e) {
 function hurtPlayer(dmg, fromX, fromY, kb) {
   if (state !== 'playing' || player.invuln > 0) return;
   player.hp -= dmg; player.invuln = 0.5; player.dmgFlash = 1;
-  shake(SHK.hurt); Sfx.hurt();
+  shake(SHK.hurt); Sfx.hurt(); Sfx.hurtDuck(); Sfx.pan = 0;
   if (kb) { const a = Math.atan2(player.y - fromY, player.x - fromX); player.kx += Math.cos(a) * kb; player.ky += Math.sin(a) * kb; }
   if (player.hp <= 0) {
     player.hp = 0; state = 'dying'; dyingT = 1.5;
@@ -882,6 +910,7 @@ function damageBarrel(b, dmg) {
 }
 function explodeBarrel(b) {
   if (!b.alive) return;
+  Sfx.setPan(b.x);
   b.alive = false; obsGridDirty = true;
   const R = 170, dmg = 240;
   for (const e of enemies) {
@@ -1069,7 +1098,8 @@ function renderLevelUp(picks) {
   const cards = picks.map((u, i) => {
     const cnt = taken[u.id] || 0;
     const tag = u.id === 'fallback' ? '补给' : (cnt > 0 ? '已强化 ×' + cnt : '新强化');
-    return '<button class="card" data-i="' + i + '"><span class="k">' + (i + 1) + '</span><span class="ic">' + u.icon + '</span><h3>' + u.name + '</h3><p>' + u.desc + '</p><small>' + tag + '</small></button>';
+    const cls = u.id === 'fallback' ? '' : (cnt > 0 ? ' rare' : ' new');
+    return '<button class="card' + cls + '" data-i="' + i + '"><span class="k">' + (i + 1) + '</span><span class="ic">' + u.icon + '</span><h3>' + u.name + '</h3><p>' + u.desc + '</p><small>' + tag + '</small></button>';
   }).join('');
   showOverlay('<div class="panel lv-panel"><div class="lv-tag">LEVEL UP</div><h2>研发升级 · Lv.' + player.level + '</h2><div class="cards">' + cards + '</div></div>');
   overlay.querySelectorAll('.card').forEach(el => { el.onclick = () => chooseUpgrade(+el.dataset.i); });
@@ -1095,6 +1125,7 @@ function spawnBullet(o) {
 }
 function fireWeapon(w) {
   const p = player, ang = p.aim;
+  Sfx.setPan(p.x);
   const mx = p.x + Math.cos(ang) * 24, my = p.y + Math.sin(ang) * 24;
   if (w.kind === 'latex') {
     const n = 1 + p.latexExtra;
@@ -1810,6 +1841,7 @@ function updateCamera(dt) {
 }
 function update(dt) {
   gTime += dt;
+  Sfx.intensity = enemies.length > 45 ? 3 : enemies.length > 20 ? 2 : enemies.length > 6 ? 1 : 0;   // 动态音乐分层强度
   if (state === 'playing' || state === 'dying') {
     if (state === 'playing') { updatePlayer(dt); updateShooting(dt); }
     updateEnemies(dt);
@@ -1832,6 +1864,7 @@ function update(dt) {
       dctx.globalCompositeOperation = 'source-over';
     }
     if (pendingVictory > 0 && state === 'playing') { pendingVictory -= dt; if (pendingVictory <= 0) winGame(); }
+  if (player) { if (!(hpLag > player.hp)) hpLag = player.hp; else hpLag = Math.max(player.hp, hpLag - dt * player.maxHp * 0.6); }   // 掉血延迟条
     if (state === 'dying') { dyingT -= dt; if (dyingT <= 0) showGameOver(); }
   } else if (state === 'menu' || state === 'stages' || state === 'gameover' || state === 'victory') {
     updateParticles(dt); updateFloaters(dt);
@@ -2812,6 +2845,8 @@ function drawParticles() {
       ctx.globalAlpha = k; ctx.strokeStyle = p.color; ctx.lineWidth = p.size; ctx.beginPath(); ctx.arc(p.x, p.y, (1 - k) * p.r + 2, 0, TAU); ctx.stroke();
     } else if (p.type === 'flash') {
       ctx.globalAlpha = k; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (0.6 + k), 0, TAU); ctx.fill();
+    } else if (p.type === 'shard') {                      // 死亡碎裂碎片（旋转的小片）
+      ctx.globalAlpha = Math.min(1, k * 1.6); ctx.fillStyle = p.color; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate((p.rot || 0) + (p.vr || 0) * (p.max - p.life)); ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2); ctx.restore();
     }
   }
   ctx.globalAlpha = 1;
@@ -2854,7 +2889,8 @@ function drawHUD() {
   // --- hp / xp bottom-left
   const bx = pad, bh = 20 * S, bw = 270 * S, by = H - pad - 50 * S - bh;
   rr(bx, by, bw, bh, bh / 2); ctx.fillStyle = 'rgba(8,11,16,0.66)'; ctx.fill();
-  const hpF = clamp(player.hp / player.maxHp, 0, 1);
+  const hpF = clamp(player.hp / player.maxHp, 0, 1), hpLagF = clamp(hpLag / player.maxHp, 0, 1);
+  if (hpLagF > hpF) { ctx.fillStyle = 'rgba(255,255,255,0.78)'; rr(bx + 2, by + 2, Math.max(2, (bw - 4) * hpLagF), bh - 4, (bh - 4) / 2); ctx.fill(); }
   const hpG = ctx.createLinearGradient(bx, 0, bx + bw, 0);
   hpG.addColorStop(0, '#ff4d4d'); hpG.addColorStop(1, '#ff9d4d');
   if (hpF > 0) { ctx.fillStyle = hpG; rr(bx + 2, by + 2, Math.max(2, (bw - 4) * hpF), bh - 4, (bh - 4) / 2); ctx.fill(); }
@@ -2936,16 +2972,16 @@ function drawHUD() {
     }
   }
   // --- banner
-  if (banner.t > 0 && banner.text) {
+  if (banner.t > 0 && banner.text && bossIntroT <= 0) {          // BOSS 入场时让位给大字幕
     const k = 1 - banner.t / banner.max;
     const a = Math.min(1, k * 6, banner.t * 3);
     ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.font = '800 ' + Math.round(34 * Math.max(S, 0.8)) + 'px "Microsoft YaHei", sans-serif';
     ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
-    ctx.strokeText(banner.text, W / 2, H * 0.30); ctx.fillStyle = '#ffd166'; ctx.fillText(banner.text, W / 2, H * 0.30);
+    ctx.strokeText(banner.text, W / 2, H * 0.22); ctx.fillStyle = '#ffd166'; ctx.fillText(banner.text, W / 2, H * 0.22);
     if (banner.sub) {
       ctx.font = '600 ' + Math.round(16 * Math.max(S, 0.8)) + 'px "Microsoft YaHei", sans-serif';
-      ctx.strokeText(banner.sub, W / 2, H * 0.30 + 32); ctx.fillStyle = '#d6e4f2'; ctx.fillText(banner.sub, W / 2, H * 0.30 + 32);
+      ctx.strokeText(banner.sub, W / 2, H * 0.22 + 32); ctx.fillStyle = '#d6e4f2'; ctx.fillText(banner.sub, W / 2, H * 0.30 + 32);
     }
     ctx.globalAlpha = 1;
   }
@@ -3004,9 +3040,9 @@ function drawCrosshair() {
 /* ================= T0 · 3A 质感（纯视觉/手感；不消耗 RNG、不改任何数值） ================= */
 const SHK = { shoot: 0.5, hit: 1, boom: 4, hurt: 6, boss: 8, cap: 9 };
 let hitStopT = 0, hitStopCd = 0, slowT = 0, crossKick = 0, muzzleT = 0, muzzleSize = 0;
-let comboN = 0, comboT = 0, ratingT = 0, ratingCh = '', ratingMax = 0.9;
+let comboN = 0, comboT = 0, ratingT = 0, ratingCh = '', ratingMax = 0.9, hpLag = 0;
 let bossIntroT = 0;
-let fx = null, fxc = null, fxR = null, fxcR = null, fxC = null, fxcC = null, pulseSpr = null, flashSpr = null;
+let fx = null, fxc = null, fxR = null, fxcR = null, fxC = null, fxcC = null, pulseSpr = null, flashSpr = null, blm = null, blmc = null;
 function t0Init() {
   if (!fx) {
     fx = document.createElement('canvas'); fxc = fx.getContext('2d');
@@ -3019,8 +3055,11 @@ function t0Init() {
     const fgr = fg.createRadialGradient(32, 32, 1, 32, 32, 32); fgr.addColorStop(0, 'rgba(255,250,225,0.95)'); fgr.addColorStop(0.35, 'rgba(255,196,116,0.5)'); fgr.addColorStop(1, 'rgba(255,120,40,0)');
     fg.fillStyle = fgr; fg.fillRect(0, 0, 64, 64); flashSpr = f;
   }
+  if (!blm) { blm = document.createElement('canvas'); blmc = blm.getContext('2d'); }
   const w = Math.max(64, W >> 1), h = Math.max(64, H >> 1);
   for (const c of [fx, fxR, fxC]) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const bw = Math.max(32, W >> 2), bh2 = Math.max(32, H >> 2);
+  if (blm.width !== bw || blm.height !== bh2) { blm.width = bw; blm.height = bh2; }
 }
 function hitStop(sec) { if (simMode) return; if (hitStopCd > 0) return; hitStopT = Math.max(hitStopT, sec); hitStopCd = 0.05; }
 function t0Fire(ang, size, sh) {                       // 枪口闪光 + 准星上跳 + 轻微后退（仅真实游玩，模拟不生效）
@@ -3046,9 +3085,13 @@ function postFx() {
     const k = Math.min(1, p.dashT / 0.15);
     fxc.globalCompositeOperation = 'copy'; fxc.filter = 'blur(3px)'; fxc.drawImage(cv, 0, 0, w, h); fxc.filter = 'none';
     ctx.globalAlpha = 0.55 * k; ctx.drawImage(fx, 0, 0, W, H); ctx.globalAlpha = 1;
-    const cx = W / 2, cy = H / 2, R = Math.hypot(W, H) / 2;
-    ctx.strokeStyle = 'rgba(220,235,255,' + (0.32 * k).toFixed(3) + ')'; ctx.lineWidth = 2;
-    for (let i = 0; i < 26; i++) { const a = i * 0.2417 + gTime * 0.8, r0 = R * (0.52 + 0.28 * ((i * 7) % 5) / 5); ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * R * 1.08, cy + Math.sin(a) * R * 1.08); ctx.stroke(); }
+
+  }
+  if (state === 'playing' || state === 'dying') {                 // ④ bloom 近似：1/4 离屏亮部 → blur → lighter 叠加
+    blmc.globalCompositeOperation = 'copy'; blmc.filter = 'blur(3px) brightness(1.7) contrast(1.7)';
+    blmc.drawImage(cv, 0, 0, blm.width, blm.height); blmc.filter = 'none';
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.22; ctx.drawImage(blm, 0, 0, W, H);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
   if (p && state === 'playing' && p.hp / p.maxHp < 0.3) {         // ③ 低血红边心跳脉动
     ctx.globalAlpha = 0.42 + 0.26 * Math.sin(gTime * 7);
@@ -3059,7 +3102,7 @@ function drawBossIntro() {                                        // ⑧ BOSS �
   const k = Math.min(1, bossIntroT / 1.6), a = Math.min(1, (1.6 - bossIntroT) * 4) * Math.min(1, bossIntroT * 2.5);
   ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const sc = 1.12 - 0.12 * Math.min(1, (1.6 - bossIntroT) / 0.5);
-  ctx.translate(W / 2, H * 0.3); ctx.scale(sc, sc);
+  ctx.translate(W / 2, H * 0.46); ctx.scale(sc, sc);       // BOSS 字幕居中，避开顶部横幅
   ctx.font = '900 ' + Math.round(Math.min(W, H) * 0.085) + 'px "Microsoft YaHei", "Segoe UI", sans-serif';
   ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.strokeText('百年老垢 · 污垢母巢', 0, 0);
   ctx.fillStyle = '#ffd9a0'; ctx.fillText('百年老垢 · 污垢母巢', 0, 0);
@@ -3070,7 +3113,7 @@ function drawBossIntro() {                                        // ⑧ BOSS �
 function drawRating() {                                           // ⑨ 连杀评级（纯视觉，不加分）
   const k = Math.max(0, Math.min(1, ratingT / ratingMax)), sc = 1 + 0.5 * (1 - k);
   ctx.save(); ctx.globalAlpha = Math.min(1, k * 2.2); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.translate(W * 0.5, H * 0.2); ctx.scale(sc, sc);
+  ctx.translate(W * 0.5, H * 0.13); ctx.scale(sc, sc);     // 连杀评级放最上层，避开横幅/字幕
   ctx.font = '900 ' + Math.round(Math.min(W, H) * 0.13) + 'px "Segoe UI", sans-serif';
   ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.strokeText(ratingCh, 0, 0);
   ctx.fillStyle = ratingCh === 'S' ? '#ffe066' : (ratingCh === 'A' ? '#ff9a4d' : (ratingCh === 'B' ? '#9fe8ff' : '#d6e2ee'));
@@ -3100,6 +3143,11 @@ function render() {
   drawBullets();
   drawEBullets();
   drawParticles();
+  if (player && player.dashT > 0) {                                            // 冲刺速度线：围绕玩家的短放射线（≤60px，0.15s 内淡出）
+    const dk = Math.min(1, player.dashT / 0.15), da = Math.atan2(player.dashVy, player.dashVx) + Math.PI;
+    ctx.strokeStyle = 'rgba(225,238,255,' + (0.4 * dk).toFixed(3) + ')'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    for (let i = 0; i < 14; i++) { const a = da + (i - 6.5) * 0.2, r0 = player.r + 22 + ((i * 5) % 3) * 9, len = 14 + ((i * 3) % 4) * 5; ctx.beginPath(); ctx.moveTo(player.x + Math.cos(a) * r0, player.y + Math.sin(a) * r0); ctx.lineTo(player.x + Math.cos(a) * (r0 + len), player.y + Math.sin(a) * (r0 + len)); ctx.stroke(); }
+  }
   drawFloaters();
   if (muzzleT > 0 && flashSpr && player) {                                    // 枪口径向光（世界坐标，叠加）
     const ms = muzzleSize * (muzzleT / 0.07), mxp = player.x + Math.cos(player.aim) * 26, myp = player.y + Math.sin(player.aim) * 26;
@@ -3114,7 +3162,7 @@ function render() {
   drawCrosshair();
   drawTouchSticks();
   if (bossIntroT > 0) drawBossIntro();
-  if (ratingT > 0) drawRating();
+  if (ratingT > 0 && bossIntroT <= 0) drawRating();
 }
 
 /* ================= overlays ================= */
