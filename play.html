@@ -203,6 +203,7 @@ function resize() {
   W = Math.max(320, Math.floor(r.width || window.innerWidth || 900));
   H = Math.max(240, Math.floor(r.height || window.innerHeight || 600));
   VIEWZ = computeViewZoom();
+  t0Init();
   DPR = Math.min(2, window.devicePixelRatio || 1);
   cv.width = Math.floor(W * DPR); cv.height = Math.floor(H * DPR);
   cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -242,6 +243,7 @@ const Sfx = {
     } catch (err) { this.ctx = null; }
   },
   resume() { if (this.ctx && this.ctx.state === 'suspended') { try { this.ctx.resume(); } catch (e) {} } },
+  duck(t) { if (!this.ctx || !this.musBus) return; try { const n = this.ctx.currentTime; this.musBus.gain.cancelScheduledValues(n); this.musBus.gain.setValueAtTime(0.0001, n); this.musBus.gain.linearRampToValueAtTime(this.musicOn ? 0.30 : 0, n + t); } catch (e) {} },
   toggleMusic() { this.musicOn = !this.musicOn; if (this.musBus) this.musBus.gain.value = this.musicOn ? 0.30 : 0; },
   rateOk(key, gap) { const t = performance.now(); if (t - (this.last[key] || 0) < gap) return false; this.last[key] = t; return true; },
   tone(freq, dur, type, vol, freqEnd, at, bus) {
@@ -719,11 +721,22 @@ function addParticle(p) {
   if (particles.length > 700 && p.type !== 'ring' && p.type !== 'flash') return;
   particles.push(p);
 }
-function addFloater(x, y, text, color, size, crit) {
+function addFloater(x, y, text, color, size, crit, eid) {
+  if (eid !== undefined) {                                   // 连续命中合并（同一目标 0.25s 内累计）
+    for (let i = floaters.length - 1; i >= 0; i--) {
+      const f = floaters[i];
+      if (f.eid === eid && f.t > 0.25) {
+        f.acc = (f.acc || +f.text) + +text; f.text = String(Math.round(f.acc));
+        f.t = f.max = crit ? 0.95 : 0.75; f.pop = crit ? 1 : 0.55;
+        if (crit) { f.crit = true; f.size = 19; f.color = '#ffd60a'; }
+        return;
+      }
+    }
+  }
   if (floaters.length > 70) floaters.shift();
-  floaters.push({ x, y, text: String(text), color: color || '#fff', size: size || 13, t: crit ? 0.95 : 0.75, max: crit ? 0.95 : 0.75, vy: crit ? -56 : -44 });
+  floaters.push({ x, y, text: String(text), color: color || '#fff', size: size || 13, t: crit ? 0.95 : 0.75, max: crit ? 0.95 : 0.75, vy: crit ? -56 : -44, eid, crit: !!crit, pop: crit ? 1 : 0 });
 }
-function shake(amt) { cam.shake = Math.max(cam.shake, amt); }
+function shake(amt) { cam.shake = Math.min(SHK.cap, Math.max(cam.shake, amt)); }   // 分级 0.5/1/4/6/8，上限钳制 9
 function hint(text) { if (hintMsg.t <= 0) hintMsg = { text, t: 1.6 }; }
 function showBanner(text, sub, dur) { banner = { text: text || '', sub: sub || '', t: dur || 2.6, max: dur || 2.6 }; }
 function muzzleFx(x, y, ang, color, size) {
@@ -776,7 +789,8 @@ function hurtEnemy(e, amount, crit, kb, fromX, fromY, silent) {
   if (window.__dmgStat && player) { const k = WEAPONS[player.weapon].kind; window.__dmgStat[k] = (window.__dmgStat[k] || 0) + amount; }
   if (e.dissolveT > 0) amount *= 1.25;
   e.hp -= amount; e.hitFlash = 0.1;
-  if (!silent) addFloater(e.x + rand(-8, 8), e.y - e.r - 6, Math.max(1, Math.round(amount)), crit ? '#ffd60a' : '#ffffff', crit ? 17 : 13, crit);
+  if (!silent) addFloater(e.x + rand(-8, 8), e.y - e.r - 6, Math.max(1, Math.round(amount)), crit ? '#ffd60a' : '#ffffff', crit ? 19 : 13, crit, e.id);
+  hitStop(e.def.boss ? 0.08 : (e.def.big || crit ? 0.05 : 0.025));          // 杂兵 25ms / 精英 50ms / BOSS 80ms
   if (kb > 0 && (e.def.kbRes || 0) < 1) {
     const a = Math.atan2(e.y - fromY, e.x - fromX), k = kb * (1 - (e.def.kbRes || 0));
     e.kx += Math.cos(a) * k; e.ky += Math.sin(a) * k;
@@ -813,6 +827,12 @@ function killEnemy(e) {
     else if (roll < 0.135) spawnPickup('ammo', e.x, e.y);
   }
   if (e.def.big && !e.def.boss) shake(5); else if (!e.def.boss) shake(0.8);
+  if (!simMode) {                                                             // 连杀评级（纯视觉）+ 收尾慢动作
+    comboN++; comboT = 2.6;
+    if (comboN === 10 || comboN === 20 || comboN === 30 || comboN === 40) { ratingCh = comboN === 10 ? 'C' : comboN === 20 ? 'B' : comboN === 30 ? 'A' : 'S'; ratingT = ratingMax = 0.9; }
+    if (e.def.boss) slowT = 0.9;
+    else if (countEnemies() === 0) slowT = 0.6;
+  }
   if (e.def.boss) onBossDeath(e);
 }
 function onBossDeath(e) {
@@ -830,7 +850,7 @@ function onBossDeath(e) {
 function hurtPlayer(dmg, fromX, fromY, kb) {
   if (state !== 'playing' || player.invuln > 0) return;
   player.hp -= dmg; player.invuln = 0.5; player.dmgFlash = 1;
-  shake(6); Sfx.hurt();
+  shake(SHK.hurt); Sfx.hurt();
   if (kb) { const a = Math.atan2(player.y - fromY, player.x - fromX); player.kx += Math.cos(a) * kb; player.ky += Math.sin(a) * kb; }
   if (player.hp <= 0) {
     player.hp = 0; state = 'dying'; dyingT = 1.5;
@@ -920,7 +940,7 @@ function spawnEnemy(type, x, y, quiet) {
     e.verts = []; const n = 9;
     for (let i = 0; i < n; i++) e.verts.push({ a: i / n * TAU + rand(-0.12, 0.12), f: rand(0.82, 1.12) });
   }
-  if (def.boss) boss = e;
+  if (def.boss) { boss = e; if (!simMode) { bossIntroT = 1.6; shake(SHK.boss); Sfx.duck && Sfx.duck(1.0); } }
   enemies.push(e);
   if (!quiet) popFx(x, y, def.goo);
   return e;
@@ -1082,16 +1102,16 @@ function fireWeapon(w) {
       const a = ang + (i - (n - 1) / 2) * 0.085 + rand(-0.028, 0.028);
       spawnBullet({ x: mx, y: my, ang: a, speed: 960, dmg: w.dmg * p.dmgMult, r: 4, life: 0.85, pierce: p.pierceBonus, kind: 'latex', knock: 36 });
     }
-    muzzleFx(mx, my, ang, w.color, 7); recoil(p, ang, -26); shake(1.0); Sfx.shoot('latex');
+    muzzleFx(mx, my, ang, w.color, 7); recoil(p, ang, -26); shake(SHK.shoot); Sfx.shoot('latex'); t0Fire(ang, 7, 1.0);
   } else if (w.kind === 'shotgun') {
     for (let i = 0; i < 9; i++) spawnBullet({ x: mx, y: my, ang: ang + rand(-0.30, 0.30), speed: rand(820, 940), dmg: w.dmg * p.dmgMult, r: 4, life: 0.34, pierce: 0, kind: 'pellet', knock: 120 });
-    muzzleFx(mx, my, ang, w.color, 16); recoil(p, ang, -210); shake(4.5); Sfx.shoot('shotgun');
+    muzzleFx(mx, my, ang, w.color, 16); recoil(p, ang, -210); shake(SHK.boom); Sfx.shoot('shotgun'); t0Fire(ang, 16, 4.5);
   } else if (w.kind === 'bomb') {
     spawnBullet({ x: mx, y: my, ang, speed: 680, dmg: w.dmg * p.dmgMult * p.bombMult, r: 8, life: 1.05, pierce: 0, kind: 'bomb', knock: 0, explodeR: 128 * p.blastMult });
-    muzzleFx(mx, my, ang, w.color, 12); recoil(p, ang, -60); shake(2.5); Sfx.shoot('bomb');
+    muzzleFx(mx, my, ang, w.color, 12); recoil(p, ang, -60); shake(SHK.boom * 0.6); Sfx.shoot('bomb'); t0Fire(ang, 12, 2.5);
   } else if (w.kind === 'chrome') {
     spawnBullet({ x: mx, y: my, ang: ang + rand(-0.012, 0.012), speed: 1900, dmg: w.dmg * p.dmgMult, r: 5, life: 0.75, pierce: 2 + p.pierceBonus, kind: 'chrome', knock: 80 });
-    muzzleFx(mx, my, ang, w.color, 10); recoil(p, ang, -70); shake(2.6); Sfx.shoot('chrome');
+    muzzleFx(mx, my, ang, w.color, 10); recoil(p, ang, -70); shake(SHK.shoot + 0.3); Sfx.shoot('chrome'); t0Fire(ang, 10, 2.6);
   }
 }
 function sprayTick() {
@@ -2800,8 +2820,10 @@ function drawFloaters() {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   for (const f of floaters) {
     const a = Math.min(1, f.t * 3);
+    let sc = 1;
+    if (f.pop > 0) { const k = Math.min(1, (f.max - f.t) / 0.22); sc = 1 + (0.5 * f.pop) * (1 - k) * Math.cos(k * 4.4); }   // 暴击放大弹跳
     ctx.globalAlpha = a;
-    ctx.font = '700 ' + f.size + 'px "Segoe UI", "Microsoft YaHei", sans-serif';
+    ctx.font = '700 ' + Math.round(f.size * sc) + 'px "Segoe UI", "Microsoft YaHei", sans-serif';
     ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.lineWidth = 3; ctx.strokeText(f.text, f.x, f.y);
     ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
   }
@@ -2970,7 +2992,7 @@ function drawTouchSticks() {
 function drawCrosshair() {
   if (touch.on) return;
   if (state !== 'playing' && state !== 'dying') return;
-  const mx = input.mouse.x, my = input.mouse.y;
+  const mx = input.mouse.x, my = input.mouse.y - crossKick;       // 准星上跳（后坐力）
   ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.arc(mx, my, 9, 0, TAU); ctx.stroke();
   ctx.beginPath();
@@ -2979,11 +3001,91 @@ function drawCrosshair() {
   ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(mx, my, 1.6, 0, TAU); ctx.fill();
 }
+/* ================= T0 · 3A 质感（纯视觉/手感；不消耗 RNG、不改任何数值） ================= */
+const SHK = { shoot: 0.5, hit: 1, boom: 4, hurt: 6, boss: 8, cap: 9 };
+let hitStopT = 0, hitStopCd = 0, slowT = 0, crossKick = 0, muzzleT = 0, muzzleSize = 0;
+let comboN = 0, comboT = 0, ratingT = 0, ratingCh = '', ratingMax = 0.9;
+let bossIntroT = 0;
+let fx = null, fxc = null, fxR = null, fxcR = null, fxC = null, fxcC = null, pulseSpr = null, flashSpr = null;
+function t0Init() {
+  if (!fx) {
+    fx = document.createElement('canvas'); fxc = fx.getContext('2d');
+    fxR = document.createElement('canvas'); fxcR = fxR.getContext('2d');
+    fxC = document.createElement('canvas'); fxcC = fxC.getContext('2d');
+    const g = document.createElement('canvas'); g.width = g.height = 128; const gg = g.getContext('2d');
+    const rg = gg.createRadialGradient(64, 64, 6, 64, 64, 64); rg.addColorStop(0, 'rgba(255,40,30,0)'); rg.addColorStop(0.62, 'rgba(255,36,26,0.10)'); rg.addColorStop(0.86, 'rgba(255,40,28,0.5)'); rg.addColorStop(1, 'rgba(255,0,0,0)');
+    gg.fillStyle = rg; gg.fillRect(0, 0, 128, 128); pulseSpr = g;
+    const f = document.createElement('canvas'); f.width = f.height = 64; const fg = f.getContext('2d');
+    const fgr = fg.createRadialGradient(32, 32, 1, 32, 32, 32); fgr.addColorStop(0, 'rgba(255,250,225,0.95)'); fgr.addColorStop(0.35, 'rgba(255,196,116,0.5)'); fgr.addColorStop(1, 'rgba(255,120,40,0)');
+    fg.fillStyle = fgr; fg.fillRect(0, 0, 64, 64); flashSpr = f;
+  }
+  const w = Math.max(64, W >> 1), h = Math.max(64, H >> 1);
+  for (const c of [fx, fxR, fxC]) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+}
+function hitStop(sec) { if (simMode) return; if (hitStopCd > 0) return; hitStopT = Math.max(hitStopT, sec); hitStopCd = 0.05; }
+function t0Fire(ang, size, sh) {                       // 枪口闪光 + 准星上跳 + 轻微后退（仅真实游玩，模拟不生效）
+  if (simMode) return;
+  crossKick = Math.min(10, crossKick + 2.5 + size * 0.28);
+  muzzleT = 0.07; muzzleSize = 46 + size * 5;
+  shake(SHK.shoot * (0.5 + sh * 0.3));
+  const p = player; if (p) { p.kx -= Math.cos(ang) * (8 + size * 1.1); p.ky -= Math.sin(ang) * (8 + size * 1.1); }
+}
+function postFx() {
+  if (!fx || fx.width !== Math.max(64, W >> 1)) t0Init();
+  const w = fx.width, h = fx.height, p = player;
+  if (p && state === 'playing' && p.dmgFlash > 0.55) {          // ① 受击色差（200ms）：低分辨率层分通道后左右偏移叠加
+    const k = Math.min(1, (p.dmgFlash - 0.55) / 0.45);
+    fxc.globalCompositeOperation = 'copy'; fxc.drawImage(cv, 0, 0, w, h);
+    fxcR.globalCompositeOperation = 'copy'; fxcR.drawImage(fx, 0, 0); fxcR.globalCompositeOperation = 'multiply'; fxcR.fillStyle = '#ff2424'; fxcR.fillRect(0, 0, w, h);
+    fxcC.globalCompositeOperation = 'copy'; fxcC.drawImage(fx, 0, 0); fxcC.globalCompositeOperation = 'multiply'; fxcC.fillStyle = '#24ffff'; fxcC.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * k;
+    ctx.drawImage(fxR, -5 * k, 0, W, H); ctx.drawImage(fxC, 5 * k, 0, W, H);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+  if (p && p.dashT > 0) {                                        // ② 冲刺径向模糊（低分辨率 blur 层）+ 速度线
+    const k = Math.min(1, p.dashT / 0.15);
+    fxc.globalCompositeOperation = 'copy'; fxc.filter = 'blur(3px)'; fxc.drawImage(cv, 0, 0, w, h); fxc.filter = 'none';
+    ctx.globalAlpha = 0.55 * k; ctx.drawImage(fx, 0, 0, W, H); ctx.globalAlpha = 1;
+    const cx = W / 2, cy = H / 2, R = Math.hypot(W, H) / 2;
+    ctx.strokeStyle = 'rgba(220,235,255,' + (0.32 * k).toFixed(3) + ')'; ctx.lineWidth = 2;
+    for (let i = 0; i < 26; i++) { const a = i * 0.2417 + gTime * 0.8, r0 = R * (0.52 + 0.28 * ((i * 7) % 5) / 5); ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * R * 1.08, cy + Math.sin(a) * R * 1.08); ctx.stroke(); }
+  }
+  if (p && state === 'playing' && p.hp / p.maxHp < 0.3) {         // ③ 低血红边心跳脉动
+    ctx.globalAlpha = 0.42 + 0.26 * Math.sin(gTime * 7);
+    const s = Math.max(W, H) * 1.2; ctx.drawImage(pulseSpr, (W - s) / 2, (H - s) / 2, s, s); ctx.globalAlpha = 1;
+  }
+}
+function drawBossIntro() {                                        // ⑧ BOSS 入场大字幕
+  const k = Math.min(1, bossIntroT / 1.6), a = Math.min(1, (1.6 - bossIntroT) * 4) * Math.min(1, bossIntroT * 2.5);
+  ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const sc = 1.12 - 0.12 * Math.min(1, (1.6 - bossIntroT) / 0.5);
+  ctx.translate(W / 2, H * 0.3); ctx.scale(sc, sc);
+  ctx.font = '900 ' + Math.round(Math.min(W, H) * 0.085) + 'px "Microsoft YaHei", "Segoe UI", sans-serif';
+  ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.strokeText('百年老垢 · 污垢母巢', 0, 0);
+  ctx.fillStyle = '#ffd9a0'; ctx.fillText('百年老垢 · 污垢母巢', 0, 0);
+  ctx.font = '700 ' + Math.round(Math.min(W, H) * 0.032) + 'px "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = 'rgba(255,190,120,0.85)'; ctx.fillText('母巢苏醒 · 守住云仓', 0, Math.min(W, H) * 0.075);
+  ctx.restore(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+}
+function drawRating() {                                           // ⑨ 连杀评级（纯视觉，不加分）
+  const k = Math.max(0, Math.min(1, ratingT / ratingMax)), sc = 1 + 0.5 * (1 - k);
+  ctx.save(); ctx.globalAlpha = Math.min(1, k * 2.2); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.translate(W * 0.5, H * 0.2); ctx.scale(sc, sc);
+  ctx.font = '900 ' + Math.round(Math.min(W, H) * 0.13) + 'px "Segoe UI", sans-serif';
+  ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.strokeText(ratingCh, 0, 0);
+  ctx.fillStyle = ratingCh === 'S' ? '#ffe066' : (ratingCh === 'A' ? '#ff9a4d' : (ratingCh === 'B' ? '#9fe8ff' : '#d6e2ee'));
+  ctx.fillText(ratingCh, 0, 0);
+  ctx.font = '700 ' + Math.round(Math.min(W, H) * 0.03) + 'px "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillText('连杀 ' + comboN, 0, Math.min(W, H) * 0.095);
+  ctx.restore(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+}
 function render() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = '#07090c'; ctx.fillRect(0, 0, W, H);
   const ox = (Math.random() * 2 - 1) * cam.shake, oy = (Math.random() * 2 - 1) * cam.shake;
+  const zoom = bossIntroT > 0 ? 1 + 0.16 * Math.min(1, bossIntroT / 0.8) : 1;      // BOSS 入场镜头推近 0.8s
   ctx.save();
+  if (zoom > 1.001) { ctx.translate(W / 2, H / 2); ctx.scale(zoom, zoom); ctx.translate(-W / 2, -H / 2); }
   ctx.translate(ox, oy); ctx.scale(VIEWZ, VIEWZ); ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
   if (floorPattern) { ctx.fillStyle = floorPattern; ctx.fillRect(0, 0, WORLD.w, WORLD.h); }
   ctx.drawImage(decalCv, 0, 0, WORLD.w, WORLD.h);
@@ -2999,11 +3101,20 @@ function render() {
   drawEBullets();
   drawParticles();
   drawFloaters();
+  if (muzzleT > 0 && flashSpr && player) {                                    // 枪口径向光（世界坐标，叠加）
+    const ms = muzzleSize * (muzzleT / 0.07), mxp = player.x + Math.cos(player.aim) * 26, myp = player.y + Math.sin(player.aim) * 26;
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.85 * (muzzleT / 0.07);
+    ctx.drawImage(flashSpr, mxp - ms, myp - ms, ms * 2, ms * 2);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
   ctx.restore();
   if (vig) { ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H); }
+  postFx();
   drawHUD();
   drawCrosshair();
   drawTouchSticks();
+  if (bossIntroT > 0) drawBossIntro();
+  if (ratingT > 0) drawRating();
 }
 
 /* ================= overlays ================= */
@@ -3255,7 +3366,16 @@ function frame(now) {
   let dt = Math.min(0.033, (now - lastT) / 1000);
   lastT = now;
   if (dt < 0) dt = 0;
-  update(dt);
+  if (hitStopCd > 0) hitStopCd -= dt;
+  let ts = 1;
+  if (hitStopT > 0) { hitStopT -= dt; ts = 0.04; }            // hit stop：命中瞬间几乎冻结
+  else if (slowT > 0) { slowT -= dt; ts = 0.35; }             // 击杀慢动作
+  if (crossKick > 0) crossKick *= Math.exp(-16 * dt);
+  if (muzzleT > 0) muzzleT -= dt;
+  if (ratingT > 0) ratingT -= dt;
+  if (comboT > 0) { comboT -= dt; if (comboT <= 0) comboN = 0; }
+  if (bossIntroT > 0) bossIntroT -= dt;
+  update(dt * ts);
   render();
   requestAnimationFrame(frame);
 }
@@ -3264,6 +3384,10 @@ function frame(now) {
 window.__G = {
   get info() { return { state, time: +time.toFixed(1), stage: stageIdx, wave, wavePos: wave >= 0 ? wave + 1 : 0, cp: checkpoint && checkpoint.stage === stageIdx ? checkpoint.wave + 1 : 0, wavesTotal: stage.waves.length, waveState, kills, score, hp: player ? Math.round(player.hp) : 0, maxHp: player ? Math.round(player.maxHp) : 0, level: player ? player.level : 0, weapon: player ? player.weapon : -1, enemies: enemies.length, bullets: bullets.length, particles: particles.length, pickups: pickups.length, pendingLevels, boss: boss ? Math.round(boss.hp) : 0 }; },
   start(i) { Sfx.init(); newGame(i || 0); },
+  dash() { tryDash(); return player ? +player.dashT.toFixed(2) : 0; },
+  r0() { render(); return 1; },
+  t0flash(sz) { t0Fire(player.aim, sz || 10, 2); return 1; },
+  t0(ch, intro) { if (ch) { ratingCh = ch; ratingT = ratingMax = 0.9; } if (intro) bossIntroT = 1.6; return { hitStopT: +hitStopT.toFixed(3), hitStopCd: +hitStopCd.toFixed(3), slowT: +slowT.toFixed(2), comboN, ratingT: +ratingT.toFixed(2), bossIntroT: +bossIntroT.toFixed(2), crossKick: +crossKick.toFixed(1), muzzleT: +muzzleT.toFixed(3), shake: +cam.shake.toFixed(2) }; },
   unlockAll() { UNLOCK_ALL.v = true; },
   onlyW1() { for (let i = 1; i < WEAPONS.length; i++) WEAPONS[i].ammo = 0; player.weapon = 0; },
   touchState() { return { on: touch.on, mv: touch.mv ? [Math.round(touch.mv.x - touch.mv.ox), Math.round(touch.mv.y - touch.mv.oy)] : null, am: touch.am ? [Math.round(touch.am.x - touch.am.ox), Math.round(touch.am.y - touch.am.oy)] : null, tip: +touchTipT.toFixed(1) }; },
