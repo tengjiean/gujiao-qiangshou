@@ -346,6 +346,7 @@ window.addEventListener('keydown', e => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
   input.keys[e.code] = true;
   if (e.repeat) return;
+  if (introT > 0) { introT = 0; return; }                  // 任意键跳过开场
   if (e.code === 'KeyM') { Sfx.toggleMusic(); return; }
   if (state === 'playing') {
     if (e.code === 'Digit1') selectWeapon(0);
@@ -762,6 +763,7 @@ function muzzleFx(x, y, ang, color, size) {
   for (let i = 0; i < 3; i++) { const a = ang + rand(-0.4, 0.4), sp = rand(180, 460); addParticle({ type: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(0.08, 0.18), max: 0.18, size: 2, color }); }
 }
 function boomFx(x, y, R, color) {
+  if (boomLights.length > 8) boomLights.shift(); boomLights.push({ x: x, y: y, r: R * 2.3, t: 0.3, max: 0.3 });   // 爆炸径向光
   addParticle({ type: 'flash', x, y, vx: 0, vy: 0, life: 0.12, max: 0.12, size: R * 0.45, color: '#fff2d6' });
   addParticle({ type: 'ring', x, y, vx: 0, vy: 0, life: 0.35, max: 0.35, r: R, size: 6, color });
   addParticle({ type: 'ring', x, y, vx: 0, vy: 0, life: 0.5, max: 0.5, r: R * 1.35, size: 3, color });
@@ -969,6 +971,7 @@ function spawnEnemy(type, x, y, quiet) {
     e.verts = []; const n = 9;
     for (let i = 0; i < n; i++) e.verts.push({ a: i / n * TAU + rand(-0.12, 0.12), f: rand(0.82, 1.12) });
   }
+  if (type === 'amalgam' && !simMode) eliteIntroT = 1.5;             // 精英专属演出
   if (def.boss) { boss = e; if (!simMode) { bossIntroT = 1.6; shake(SHK.boss); Sfx.duck && Sfx.duck(1.0); } }
   enemies.push(e);
   if (!quiet) popFx(x, y, def.goo);
@@ -1000,6 +1003,7 @@ function startWave(i) {
 function countEnemies() { let c = 0; for (const e of enemies) if (e.alive) c++; return c; }
 function countPending() { let c = 0; for (const g of waveGroups) c += Math.max(0, g.n - g.spawned); return c + markers.length; }
 function updateWaves(dt) {
+  if (introT > 0) return;                                 // 开场演出不计入波次计时
   if (waveState === 'spawning') {
     waveT += dt;
     for (const g of waveGroups) {
@@ -1166,6 +1170,7 @@ function sprayTick() {
   shake(0.5);
 }
 function updateShooting(dt) {
+  if (introT > 0) return;
   const p = player, w = WEAPONS[p.weapon];
   p.fireT -= dt;
   p.sprayOn = false;
@@ -1835,6 +1840,11 @@ function updateCamera(dt) {
   let ty = player.y + Math.sin(player.aim) * 60 - vh / 2;
   tx = vw >= WORLD.w ? (WORLD.w - vw) / 2 : clamp(tx, 0, WORLD.w - vw);
   ty = vh >= WORLD.h ? (WORLD.h - vh) / 2 : clamp(ty, 0, WORLD.h - vh);
+  if (introT > 0) {                                            // 开场：镜头从战场一侧推向玩家
+    const q = introT / introMax, e = q * q;
+    tx = player.x - vw / 2 + Math.cos(q * 2.4) * 360 * e; ty = player.y - vh / 2 + Math.sin(q * 2.4) * 240 * e;
+    tx = clamp(tx, 0, Math.max(0, WORLD.w - vw)); ty = clamp(ty, 0, Math.max(0, WORLD.h - vh));
+  }
   const k = 1 - Math.exp(-10 * dt);
   cam.x = lerp(cam.x, tx, k); cam.y = lerp(cam.y, ty, k);
   cam.shake = Math.max(0, cam.shake - dt * (18 + cam.shake * 4));
@@ -1854,7 +1864,7 @@ function update(dt) {
     updatePickups(dt);
     updateParticles(dt);
     updateFloaters(dt);
-    if (state === 'playing') { updateWaves(dt); time += dt; }
+    if (state === 'playing') { updateWaves(dt); if (introT <= 0) time += dt; }
     decalT += dt;
     if (decalT > 0.25) {
       decalT = 0;
@@ -3041,6 +3051,8 @@ function drawCrosshair() {
 const SHK = { shoot: 0.5, hit: 1, boom: 4, hurt: 6, boss: 8, cap: 9 };
 let hitStopT = 0, hitStopCd = 0, slowT = 0, crossKick = 0, muzzleT = 0, muzzleSize = 0;
 let comboN = 0, comboT = 0, ratingT = 0, ratingCh = '', ratingMax = 0.9, hpLag = 0;
+let introT = 0, introMax = 1.8, eliteIntroT = 0, resultT = 0, resultMax = 2.2, resultShown = false, resultData = null;
+const boomLights = [];
 let bossIntroT = 0;
 let fx = null, fxc = null, fxR = null, fxcR = null, fxC = null, fxcC = null, pulseSpr = null, flashSpr = null, blm = null, blmc = null;
 function t0Init() {
@@ -3122,6 +3134,64 @@ function drawRating() {                                           // ⑨ 连杀�
   ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillText('连杀 ' + comboN, 0, Math.min(W, H) * 0.095);
   ctx.restore(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
 }
+function drawStageIntro() {                                      // ⑰ 关卡开场演出（≤2s，可跳过，不计时）
+  const q = introT / introMax, a = Math.min(1, (1 - q) * 6, q * 3.2);
+  ctx.save(); ctx.globalAlpha = Math.max(0, a * 0.55); ctx.fillStyle = '#05070a'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const sc = 0.94 + 0.06 * Math.min(1, (1 - q) * 2.5);
+  ctx.translate(W / 2, H * 0.42); ctx.scale(sc, sc);
+  ctx.globalAlpha = Math.max(0, a);
+  ctx.font = '900 ' + Math.round(Math.min(W, H) * 0.1) + 'px "Microsoft YaHei", sans-serif';
+  ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.strokeText(stage.name, 0, 0);
+  ctx.fillStyle = '#ffe2a8'; ctx.fillText(stage.name, 0, 0);
+  ctx.font = '600 ' + Math.round(Math.min(W, H) * 0.033) + 'px "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  ctx.fillText('目标：守住 ' + stage.waves.length + ' 波虫潮 · ' + (stage.desc || ''), 0, Math.min(W, H) * 0.1);
+  ctx.font = '600 ' + Math.round(Math.min(W, H) * 0.026) + 'px "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = 'rgba(200,215,230,0.7)'; ctx.fillText('按任意键 / 点击 跳过', 0, Math.min(W, H) * 0.17);
+  ctx.restore(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+}
+function drawResult() {                                          // ⑱ 结算演出：慢动作收尾 + 数据滚动 + 评级
+  const d = resultData; if (!d) return;
+  const q = 1 - resultT / resultMax, a = Math.min(1, q * 5) * Math.min(1, resultT * 4);
+  ctx.save(); ctx.globalAlpha = Math.max(0, 0.62 * a); ctx.fillStyle = '#05070a'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = Math.max(0, a);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const F = Math.round(Math.min(W, H) * 0.05), cx = W / 2;
+  ctx.font = '900 ' + Math.round(F * 1.25) + 'px "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = '#ffe2a8'; ctx.fillText('防线守住了！', cx, H * 0.3);
+  const rows = [['得分', Math.round(d.score * q)], ['击杀', Math.round(d.kills * q)], ['用时', fmtTime(d.time * q)]];
+  ctx.font = '700 ' + F + 'px "Microsoft YaHei", sans-serif';
+  rows.forEach((r, i) => { ctx.fillStyle = 'rgba(200,215,230,0.85)'; ctx.fillText(r[0], cx - F * 1.6, H * 0.45 + i * F * 1.5); ctx.fillStyle = '#fff'; ctx.fillText(String(r[1]), cx + F * 0.8, H * 0.45 + i * F * 1.5); });
+  const grade = d.hpF > 0.7 ? 'S' : d.hpF > 0.4 ? 'A' : d.hpF > 0.15 ? 'B' : 'C';
+  ctx.font = '900 ' + Math.round(F * 2.4) + 'px "Segoe UI", sans-serif';
+  ctx.fillStyle = grade === 'S' ? '#ffe066' : grade === 'A' ? '#ff9a4d' : grade === 'B' ? '#9fe8ff' : '#d6e2ee';
+  ctx.fillText(grade, cx + Math.min(W, H) * 0.26, H * 0.55);
+  ctx.font = '600 ' + Math.round(F * 0.5) + 'px "Microsoft YaHei", sans-serif'; ctx.fillStyle = 'rgba(200,215,230,0.7)';
+  ctx.fillText('评级', cx + Math.min(W, H) * 0.26, H * 0.55 + F * 1.5);
+  ctx.restore(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+}
+function drawEliteIntro() {                                      // ⑲ 精英登场：屏幕短暂变暗 + 血条亮起
+  const el = enemies.find(e => e.alive && e.type === 'amalgam'); if (!el) return;
+  const k = Math.max(0, Math.min(1, eliteIntroT / 1.5)), a = Math.min(1, k * 2.2) * Math.min(1, (1 - k) * 6 + 0.35);
+  ctx.save(); ctx.globalAlpha = 0.42 * a; ctx.fillStyle = '#05070a'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+  const bw = Math.min(W * 0.52, 520), bh = 14, bx = (W - bw) / 2, by = H * 0.14;
+  ctx.globalAlpha = Math.max(0, a);
+  ctx.fillStyle = 'rgba(8,10,14,0.8)'; rr(bx - 2, by - 2, bw + 4, bh + 4, 8); ctx.fill();
+  const f = clamp(el.hp / el.maxHp, 0, 1);
+  const g = ctx.createLinearGradient(bx, 0, bx + bw, 0); g.addColorStop(0, '#ff5a4a'); g.addColorStop(1, '#ffb347');
+  ctx.fillStyle = g; rr(bx, by, Math.max(3, bw * f), bh, 7); ctx.fill();
+  ctx.shadowColor = 'rgba(255,140,80,0.9)'; ctx.shadowBlur = 18; ctx.strokeStyle = 'rgba(255,190,140,0.9)'; ctx.lineWidth = 2; rr(bx - 2, by - 2, bw + 4, bh + 4, 8); ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '800 ' + Math.round(Math.min(W, H) * 0.045) + 'px "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = '#ffd9a0'; ctx.fillText('精英 · 复合污渍体', W / 2, by - 18);
+  ctx.restore(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+}
+function drawBoomLights() {                                      // ⑳ 爆炸照亮场景（lighter 叠加，世界坐标）
+  if (!boomLights.length || !flashSpr) return;
+  ctx.globalCompositeOperation = 'lighter';
+  for (const l of boomLights) { const k = l.t / l.max; ctx.globalAlpha = 0.85 * k; ctx.drawImage(flashSpr, l.x - l.r, l.y - l.r, l.r * 2, l.r * 2); }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
 function render() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = '#07090c'; ctx.fillRect(0, 0, W, H);
@@ -3148,6 +3218,7 @@ function render() {
     ctx.strokeStyle = 'rgba(225,238,255,' + (0.4 * dk).toFixed(3) + ')'; ctx.lineWidth = 2; ctx.lineCap = 'round';
     for (let i = 0; i < 14; i++) { const a = da + (i - 6.5) * 0.2, r0 = player.r + 22 + ((i * 5) % 3) * 9, len = 14 + ((i * 3) % 4) * 5; ctx.beginPath(); ctx.moveTo(player.x + Math.cos(a) * r0, player.y + Math.sin(a) * r0); ctx.lineTo(player.x + Math.cos(a) * (r0 + len), player.y + Math.sin(a) * (r0 + len)); ctx.stroke(); }
   }
+  drawBoomLights();
   drawFloaters();
   if (muzzleT > 0 && flashSpr && player) {                                    // 枪口径向光（世界坐标，叠加）
     const ms = muzzleSize * (muzzleT / 0.07), mxp = player.x + Math.cos(player.aim) * 26, myp = player.y + Math.sin(player.aim) * 26;
@@ -3162,6 +3233,9 @@ function render() {
   drawCrosshair();
   drawTouchSticks();
   if (bossIntroT > 0) drawBossIntro();
+  if (eliteIntroT > 0) drawEliteIntro();
+  if (introT > 0) drawStageIntro();
+  if (resultT > 0) drawResult();
   if (ratingT > 0 && bossIntroT <= 0) drawRating();
 }
 
@@ -3339,7 +3413,9 @@ function winGame() {
   progress.best[stageIdx] = Math.max(progress.best[stageIdx] || 0, score);
   saveProgress(); saveBest();
   Sfx.victory();
-  showStageClear();
+  if (simMode) { showStageClear(); return; }
+  resultData = { score: score, kills: kills, time: time, stage: stageIdx, name: stage.name, hpF: player.hp / player.maxHp };
+  resultT = resultMax; resultShown = false; slowT = Math.max(slowT, 1.0);
 }
 
 /* ================= game flow ================= */
@@ -3377,6 +3453,7 @@ function newGame(stageIdxArg, cp) {
   enemies.length = 0; bullets.length = 0; eBullets.length = 0; pickups.length = 0; particles.length = 0; floaters.length = 0; zones.length = 0; markers.length = 0;
   for (const w of WEAPONS) { w.ammo = w.initAmmo; w.max = w.initMax; }
   player = makePlayer();
+  introT = simMode ? 0 : introMax; resultT = 0; resultShown = false; resultData = null; eliteIntroT = 0; boomLights.length = 0;
   boss = null; eid = 0; kills = 0; score = 0; time = 0; pendingLevels = 0; taken = {}; currentPicks = [];
   pendingVictory = 0; dyingT = 0; suppressSplit = false; decalT = 0;
   hintMsg = { text: '', t: 0 }; banner = { text: '', sub: '', t: 0, max: 1 };
@@ -3423,6 +3500,10 @@ function frame(now) {
   if (ratingT > 0) ratingT -= dt;
   if (comboT > 0) { comboT -= dt; if (comboT <= 0) comboN = 0; }
   if (bossIntroT > 0) bossIntroT -= dt;
+  if (introT > 0) introT -= dt;
+  if (eliteIntroT > 0) eliteIntroT -= dt;
+  for (let i = boomLights.length - 1; i >= 0; i--) { boomLights[i].t -= dt; if (boomLights[i].t <= 0) boomLights.splice(i, 1); }
+  if (resultT > 0) { resultT -= dt; if (resultT <= 0 && !resultShown) { resultShown = true; showStageClear(); } }   // 结算演出结束 → 原样接领奖页
   update(dt * ts);
   render();
   requestAnimationFrame(frame);
@@ -3433,6 +3514,7 @@ window.__G = {
   get info() { return { state, time: +time.toFixed(1), stage: stageIdx, wave, wavePos: wave >= 0 ? wave + 1 : 0, cp: checkpoint && checkpoint.stage === stageIdx ? checkpoint.wave + 1 : 0, wavesTotal: stage.waves.length, waveState, kills, score, hp: player ? Math.round(player.hp) : 0, maxHp: player ? Math.round(player.maxHp) : 0, level: player ? player.level : 0, weapon: player ? player.weapon : -1, enemies: enemies.length, bullets: bullets.length, particles: particles.length, pickups: pickups.length, pendingLevels, boss: boss ? Math.round(boss.hp) : 0 }; },
   start(i) { Sfx.init(); newGame(i || 0); },
   dash() { tryDash(); return player ? +player.dashT.toFixed(2) : 0; },
+  boom(x, y, r) { boomFx(x, y, r || 150, '#ffb347'); return 1; },
   r0() { render(); return 1; },
   t0flash(sz) { t0Fire(player.aim, sz || 10, 2); return 1; },
   t0(ch, intro) { if (ch) { ratingCh = ch; ratingT = ratingMax = 0.9; } if (intro) bossIntroT = 1.6; return { hitStopT: +hitStopT.toFixed(3), hitStopCd: +hitStopCd.toFixed(3), slowT: +slowT.toFixed(2), comboN, ratingT: +ratingT.toFixed(2), bossIntroT: +bossIntroT.toFixed(2), crossKick: +crossKick.toFixed(1), muzzleT: +muzzleT.toFixed(3), shake: +cam.shake.toFixed(2) }; },
@@ -3448,7 +3530,7 @@ window.__G = {
   contact() { return CONTACT_PHONE; },
   setBot(v) { botOn = !!v; },
   simulate(sec) {
-    simMode = true;
+    simMode = true; introT = 0; resultT = 0;
     const t0 = performance.now();
     const steps = Math.round(sec * 60);
     for (let i = 0; i < steps && state === 'playing'; i++) update(1 / 60);
@@ -3465,7 +3547,7 @@ window.__G = {
   skipWave() { for (const e of enemies) if (e.alive) killEnemy(e); markers.length = 0; for (const g of waveGroups) g.spawned = g.n; },
   hurt(n) { player.invuln = 0; hurtPlayer(n, player.x, player.y + 10, 0); },
   killBoss() { if (boss && boss.alive) { boss.hp = 1; hurtEnemy(boss, 999, false, 0, 0, 0, true); } },
-  jump(n) { enemies.length = 0; markers.length = 0; bullets.length = 0; eBullets.length = 0; wave = n - 1; waveState = 'idle'; interT = 0; startWave(n); },
+  jump(n) { introT = 0; resultT = 0; enemies.length = 0; markers.length = 0; bullets.length = 0; eBullets.length = 0; wave = n - 1; waveState = 'idle'; interT = 0; startWave(n); },
   addXp(n) { addXp(n); },
   choose(i) { chooseUpgrade(i); },
   weapons() { return WEAPONS.map(w => ({ name: w.name, ammo: w.ammo, max: w.max })); },
